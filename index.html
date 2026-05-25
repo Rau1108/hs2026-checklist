@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checklist de Instalación — Walmart Tiendas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            wblue:  { 100: '#0053e2', 110: '#004acc', 130: '#0037a0' },
+            spark:  { 10: '#fff8e7', 100: '#ffc220', 140: '#995213' },
+            wred:   { 100: '#ea1100' },
+            wgreen: { 100: '#2a8703' },
+            wgray:  { 10: '#f5f5f5', 50: '#c9c9c9', 100: '#767676', 160: '#1a1a1a' },
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* ── Print styles ── */
+    @media print {
+      .no-print { display: none !important; }
+      .print-break { page-break-before: always; }
+      body { font-size: 11pt; background: white !important; }
+      .shadow-md { box-shadow: none !important; }
+      textarea { border: 1px solid #c9c9c9 !important; resize: none !important; min-height: 32px; }
+      .status-btn { border-width: 1px !important; font-size: 9pt; padding: 2px 6px !important; }
+      header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .section-card { border: 1px solid #c9c9c9; margin-bottom: 12px; }
+    }
+
+    /* ── Status button active states ── */
+    .btn-ok.active      { background-color: #2a8703; color: #fff; border-color: #2a8703; }
+    .btn-bad.active     { background-color: #ea1100; color: #fff; border-color: #ea1100; }
+    .btn-warn.active    { background-color: #ffc220; color: #995213; border-color: #ffc220; }
+
+    .checklist-row { transition: background .15s ease; }
+    .checklist-row:focus-within { background-color: #f5f5f5; }
+  </style>
+</head>
+<body class="bg-wgray-10 text-wgray-160 min-h-screen font-sans">
+
+  <!-- ══ HEADER ══ -->
+  <header class="bg-wblue-100 text-white py-4 px-6 flex items-center gap-4 no-print">
+    <svg class="h-8 w-auto" viewBox="0 0 120 40" fill="none" aria-hidden="true">
+      <text x="0" y="30" font-size="28" font-weight="bold" fill="#ffc220" font-family="sans-serif">Walmart</text>
+    </svg>
+    <div class="ml-2">
+      <h1 class="text-xl font-bold leading-tight">Checklist de Instalación en Tienda</h1>
+      <p class="text-sm text-blue-200">Señalética &amp; Materiales de Comunicación</p>
+    </div>
+    <div class="ml-auto flex gap-3 items-center">
+      <button onclick="resetForm()"
+        class="text-sm px-4 py-2 rounded border border-white/40 hover:bg-wblue-110 transition"
+        aria-label="Limpiar formulario">
+        🔄 Limpiar
+      </button>
+      <button onclick="window.print()"
+        class="text-sm px-4 py-2 rounded bg-spark-100 text-spark-140 font-semibold hover:bg-yellow-400 transition"
+        aria-label="Imprimir o guardar como PDF">
+        🖨️ Imprimir / PDF
+      </button>
+    </div>
+  </header>
+
+  <!-- Print-only header -->
+  <div class="hidden print:block bg-wblue-100 text-white p-4 mb-4" style="background:#0053e2;color:white;padding:16px;margin-bottom:16px;">
+    <h1 style="font-size:18pt;font-weight:bold;margin:0;">Walmart — Checklist de Instalación en Tienda</h1>
+    <p style="font-size:10pt;margin:4px 0 0;">Señalética &amp; Materiales de Comunicación</p>
+  </div>
+
+  <main class="max-w-4xl mx-auto px-4 py-6 space-y-6" id="form-root">
+
+    <!-- ══ DATOS GENERALES ══ -->
+    <section class="section-card bg-white rounded-xl shadow-md p-6" aria-labelledby="sec-info">
+      <h2 id="sec-info" class="text-lg font-bold text-wblue-100 mb-4 border-b border-wgray-50 pb-2">
+        📋 Datos Generales
+      </h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium mb-1" for="tienda-num">Número de tienda</label>
+          <input id="tienda-num" type="text" placeholder="Ej. 2145"
+            class="w-full border border-wgray-50 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-wblue-100"
+            aria-required="true" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1" for="tienda-nombre">Nombre / ubicación</label>
+          <input id="tienda-nombre" type="text" placeholder="Ej. Walmart Lomas Toreo"
+            class="w-full border border-wgray-50 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-wblue-100" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1" for="auditor">Nombre del auditor</label>
+          <input id="auditor" type="text" placeholder="Nombre completo"
+            class="w-full border border-wgray-50 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-wblue-100"
+            aria-required="true" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1" for="fecha">Fecha de visita</label>
+          <input id="fecha" type="date"
+            class="w-full border border-wgray-50 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-wblue-100"
+            aria-required="true" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-sm font-medium mb-1" for="contacto">Contacto en tienda (nombre y puesto)</label>
+          <input id="contacto" type="text" placeholder="Ej. Juan Pérez — Gerente de piso"
+            class="w-full border border-wgray-50 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-wblue-100" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ INSTRUCCIONES ══ -->
+    <div class="bg-spark-10 border border-spark-100 rounded-xl px-5 py-4 text-sm text-spark-140 no-print" role="note">
+      <strong>¿Cómo usar?</strong> Para cada material, selecciona el estatus:
+      <span class="font-semibold text-wgreen-100">✅ OK</span> —
+      <span class="font-semibold text-wred-100">❌ No instalado</span> —
+      <span class="font-semibold text-spark-140">⚠️ Instalado incorrectamente</span>.
+      Agrega comentarios si es necesario. Al terminar, haz clic en 🖨️ para guardar como PDF.
+    </div>
+
+    <!-- ══ SECCIÓN 1: SEÑALÉTICA EXTERIOR ══ -->
+    <section class="section-card bg-white rounded-xl shadow-md overflow-hidden" aria-labelledby="sec-ext">
+      <div class="bg-wblue-100 text-white px-6 py-3">
+        <h2 id="sec-ext" class="font-bold text-base">🏪 1. Señalética Exterior</h2>
+      </div>
+      <div class="divide-y divide-wgray-10" id="list-exterior"></div>
+    </section>
+
+    <!-- ══ SECCIÓN 2: SEÑALÉTICA INTERIOR ══ -->
+    <section class="section-card bg-white rounded-xl shadow-md overflow-hidden" aria-labelledby="sec-int">
+      <div class="bg-wblue-100 text-white px-6 py-3">
+        <h2 id="sec-int" class="font-bold text-base">🏬 2. Señalética Interior</h2>
+      </div>
+      <div class="divide-y divide-wgray-10" id="list-interior"></div>
+    </section>
+
+    <!-- ══ SECCIÓN 3: MATERIAL POP / PROMOCIONAL ══ -->
+    <section class="section-card bg-white rounded-xl shadow-md overflow-hidden" aria-labelledby="sec-pop">
+      <div class="bg-wblue-100 text-white px-6 py-3">
+        <h2 id="sec-pop" class="font-bold text-base">🎯 3. Material POP / Promocional</h2>
+      </div>
+      <div class="divide-y divide-wgray-10" id="list-pop"></div>
+    </section>
+
+    <!-- ══ SECCIÓN 4: PUNTOS DE PAGO ══ -->
+    <section class="section-card bg-white rounded-xl shadow-md overflow-hidden" aria-labelledby="sec-caja">
+      <div class="bg-wblue-100 text-white px-6 py-3">
+        <h2 id="sec-caja" class="font-bold text-base">💳 4. Área de Cajas</h2>
+      </div>
+      <div class="divide-y divide-wgray-10" id="list-caja"></div>
+    </section>
+
+    <!-- ══ OBSERVACIONES GENERALES ══ -->
+    <section class="section-card bg-white rounded-xl shadow-md p-6" aria-labelledby="sec-obs">
+      <h2 id="sec-obs" class="text-lg font-bold text-wblue-100 mb-3 border-b border-wgray-50 pb-2">
+        📝 Observaciones Generales
+      </h2>
+      <textarea id="observaciones" rows="5"
+        placeholder="Escribe aquí cualquier observación adicional sobre la visita..."
+        class="w-full border border-wgray-50 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-wblue-100 resize-none"
+        aria-label="Observaciones generales"></textarea>
+    </section>
+
+    <!-- ══ RESUMEN ══ -->
+    <section class="section-card bg-white rounded-xl shadow-md p-6" aria-labelledby="sec-resumen">
+      <h2 id="sec-resumen" class="text-lg font-bold text-wblue-100 mb-4 border-b border-wgray-50 pb-2">
+        📊 Resumen
+      </h2>
+      <div class="grid grid-cols-3 gap-4 text-center mb-4">
+        <div class="rounded-xl bg-wgreen-100/10 border border-wgreen-100/30 py-4">
+          <p id="cnt-ok" class="text-3xl font-bold text-wgreen-100">0</p>
+          <p class="text-sm text-wgray-100 mt-1">✅ OK</p>
+        </div>
+        <div class="rounded-xl bg-wred-100/10 border border-wred-100/30 py-4">
+          <p id="cnt-bad" class="text-3xl font-bold text-wred-100">0</p>
+          <p class="text-sm text-wgray-100 mt-1">❌ No instalado</p>
+        </div>
+        <div class="rounded-xl bg-spark-100/20 border border-spark-100/50 py-4">
+          <p id="cnt-warn" class="text-3xl font-bold text-spark-140">0</p>
+          <p class="text-sm text-wgray-100 mt-1">⚠️ Incorrecto</p>
+        </div>
+      </div>
+      <!-- Barra de progreso -->
+      <div class="mb-2 flex justify-between text-xs text-wgray-100">
+        <span>Completado</span>
+        <span id="pct-label">0 / 0 revisados</span>
+      </div>
+      <div class="w-full bg-wgray-50 rounded-full h-3" role="progressbar"
+        aria-labelledby="pct-label" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" id="progress-bar-wrap">
+        <div id="progress-bar" class="bg-wblue-100 h-3 rounded-full transition-all duration-300" style="width:0%"></div>
+      </div>
+    </section>
+
+    <!-- ══ FIRMAS ══ -->
+    <section class="section-card bg-white rounded-xl shadow-md p-6" aria-labelledby="sec-firma">
+      <h2 id="sec-firma" class="text-lg font-bold text-wblue-100 mb-4 border-b border-wgray-50 pb-2">
+        ✍️ Firmas
+      </h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <div>
+          <p class="text-sm font-medium mb-2">Auditor responsable</p>
+          <div class="border-b-2 border-wgray-160 h-12"></div>
+          <p class="text-xs text-wgray-100 mt-1">Nombre y firma</p>
+        </div>
+        <div>
+          <p class="text-sm font-medium mb-2">Contacto en tienda</p>
+          <div class="border-b-2 border-wgray-160 h-12"></div>
+          <p class="text-xs text-wgray-100 mt-1">Nombre y firma</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Print button bottom -->
+    <div class="text-center pb-8 no-print">
+      <button onclick="window.print()"
+        class="px-8 py-3 bg-wblue-100 text-white font-semibold rounded-xl hover:bg-wblue-110 active:bg-wblue-130 transition text-base shadow-md"
+        aria-label="Imprimir o guardar como PDF">
+        🖨️ Guardar / Imprimir PDF
+      </button>
+    </div>
+
+  </main>
+
+  <script>
+    // ── Checklist data ──────────────────────────────────────────────────────
+    const ITEMS = {
+      exterior: [
+        { id: 'ext-1', label: 'Cartel principal de fachada (logo Walmart)' },
+        { id: 'ext-2', label: 'Banners de promociones en entrada exterior' },
+        { id: 'ext-3', label: 'Señalética de horarios de atención (exterior)' },
+        { id: 'ext-4', label: 'Cartel de estacionamiento / dirección' },
+        { id: 'ext-5', label: 'Banners laterales de campaña activa' },
+      ],
+      interior: [
+        { id: 'int-1', label: 'Señalética de pasillos y departamentos' },
+        { id: 'int-2', label: 'Señalética de emergencia y salidas' },
+        { id: 'int-3', label: 'Carteles de precios en cabeceras de góndola' },
+        { id: 'int-4', label: 'Señalética de sección de frutas y verduras' },
+        { id: 'int-5', label: 'Señalética de sección electrónica / línea blanca' },
+        { id: 'int-6', label: 'Señalética de farmacia (si aplica)' },
+        { id: 'int-7', label: 'Material de temporada / campaña en puntos calientes' },
+      ],
+      pop: [
+        { id: 'pop-1', label: 'Stoppers de precio en exhibidores' },
+        { id: 'pop-2', label: 'Colgantes (wobblers) de promociones' },
+        { id: 'pop-3', label: 'Displays de piso / islas promocionales' },
+        { id: 'pop-4', label: 'Cenefas de góndola con campaña activa' },
+        { id: 'pop-5', label: 'Roll-ups / mamparas de campaña' },
+      ],
+      caja: [
+        { id: 'caj-1', label: 'Señalética de cajas rápidas (límite de artículos)' },
+        { id: 'caj-2', label: 'Material promocional en zona de espera de caja' },
+        { id: 'caj-3', label: 'Cartel de medios de pago aceptados' },
+        { id: 'caj-4', label: 'Señalética de Caja Self-Checkout (si aplica)' },
+        { id: 'caj-5', label: 'Material de loyalty / Walmart+ en cajas' },
+      ],
+    };
+
+    // ── Render a checklist row ──────────────────────────────────────────────
+    function renderRow(item) {
+      const div = document.createElement('div');
+      div.className = 'checklist-row px-5 py-4 flex flex-col sm:flex-row sm:items-start gap-3';
+      div.innerHTML = `
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-medium leading-snug">${item.label}</p>
+          <textarea
+            id="comment-${item.id}"
+            rows="1"
+            placeholder="Comentarios (opcional)…"
+            class="mt-2 w-full text-xs border border-wgray-50 rounded-md px-2 py-1 focus:outline-none focus:ring-2 focus:ring-wblue-100 resize-none text-wgray-100"
+            aria-label="Comentarios para: ${item.label}"></textarea>
+        </div>
+        <div class="flex gap-2 flex-shrink-0 mt-1 sm:mt-0" role="group" aria-label="Estatus de ${item.label}">
+          <button
+            class="status-btn btn-ok border-2 border-wgreen-100 text-wgreen-100 rounded-lg px-3 py-1.5 text-xs font-semibold hover:bg-wgreen-100 hover:text-white transition"
+            data-id="${item.id}" data-val="ok"
+            aria-pressed="false"
+            onclick="setStatus(this, '${item.id}', 'ok')">✅ OK</button>
+          <button
+            class="status-btn btn-bad border-2 border-wred-100 text-wred-100 rounded-lg px-3 py-1.5 text-xs font-semibold hover:bg-wred-100 hover:text-white transition"
+            data-id="${item.id}" data-val="bad"
+            aria-pressed="false"
+            onclick="setStatus(this, '${item.id}', 'bad')">❌ No</button>
+          <button
+            class="status-btn btn-warn border-2 border-spark-100 text-spark-140 rounded-lg px-3 py-1.5 text-xs font-semibold hover:bg-spark-100 transition"
+            data-id="${item.id}" data-val="warn"
+            aria-pressed="false"
+            onclick="setStatus(this, '${item.id}', 'warn')">⚠️ Inc.</button>
+        </div>
+      `;
+      return div;
+    }
+
+    // ── Set status for a row ────────────────────────────────────────────────
+    const state = {};
+
+    function setStatus(btn, id, val) {
+      // Toggle off if clicking same
+      if (state[id] === val) {
+        state[id] = null;
+        val = null;
+      } else {
+        state[id] = val;
+      }
+      // Update aria-pressed on sibling buttons
+      const siblings = btn.closest('[role="group"]').querySelectorAll('button');
+      siblings.forEach(b => {
+        b.setAttribute('aria-pressed', 'false');
+        b.classList.remove('active');
+      });
+      if (val) {
+        btn.setAttribute('aria-pressed', 'true');
+        btn.classList.add('active');
+      }
+      updateSummary();
+    }
+
+    // ── Summary / progress ──────────────────────────────────────────────────
+    function updateSummary() {
+      let ok = 0, bad = 0, warn = 0;
+      Object.values(state).forEach(v => {
+        if (v === 'ok')   ok++;
+        if (v === 'bad')  bad++;
+        if (v === 'warn') warn++;
+      });
+      const total    = Object.values(ITEMS).flat().length;
+      const answered = ok + bad + warn;
+
+      document.getElementById('cnt-ok').textContent   = ok;
+      document.getElementById('cnt-bad').textContent  = bad;
+      document.getElementById('cnt-warn').textContent = warn;
+      document.getElementById('pct-label').textContent = `${answered} / ${total} revisados`;
+
+      const pct = total ? Math.round((answered / total) * 100) : 0;
+      const bar = document.getElementById('progress-bar');
+      bar.style.width = pct + '%';
+      document.getElementById('progress-bar-wrap').setAttribute('aria-valuenow', pct);
+    }
+
+    // ── Reset form ──────────────────────────────────────────────────────────
+    function resetForm() {
+      if (!confirm('¿Limpiar todo el formulario? Esta acción no se puede deshacer.')) return;
+      document.querySelectorAll('input, textarea').forEach(el => el.value = '');
+      document.querySelectorAll('.status-btn').forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-pressed', 'false');
+      });
+      Object.keys(state).forEach(k => delete state[k]);
+      updateSummary();
+      // Set today's date back
+      document.getElementById('fecha').valueAsDate = new Date();
+    }
+
+    // ── Init ────────────────────────────────────────────────────────────────
+    function init() {
+      // Initialize state keys
+      Object.values(ITEMS).flat().forEach(item => { state[item.id] = null; });
+
+      // Render rows
+      Object.entries(ITEMS).forEach(([section, items]) => {
+        const container = document.getElementById('list-' + section);
+        items.forEach(item => container.appendChild(renderRow(item)));
+      });
+
+      // Set today's date
+      document.getElementById('fecha').valueAsDate = new Date();
+
+      updateSummary();
+    }
+
+    init();
+  </script>
+</body>
+</html>
