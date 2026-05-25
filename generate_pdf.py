@@ -1,478 +1,343 @@
 #!/usr/bin/env python3
 """
-Genera el PDF interactivo del checklist de Scouting Hot Sale 2026.
+Checklist Scouting Hot Sale 2026 — PDF imprimible.
 Uso: uv run --with reportlab generate_pdf.py
-Salida: checklist-hot-sale-2026.pdf
 """
-from reportlab.pdfgen import canvas as pdf
+from reportlab.pdfgen import canvas as rl
 from reportlab.lib.pagesizes import letter
 from reportlab.lib import colors
+from reportlab.platypus import Paragraph
+from reportlab.lib.styles import ParagraphStyle
 
-# ── Página ──────────────────────────────────────────────────────────────────
-PW, PH = letter   # 612 x 792 pt
-ML      = 36      # margen izquierdo/derecho
-CW      = PW - 2 * ML  # ancho de contenido = 540 pt
-HDR_H   = 52      # altura del header
-ITEM_H  = 58      # altura por ítem
-SEC_H   = 32      # altura por encabezado de sección
-Y_FOOT  = 36      # zona reservada para footer
+PW, PH = letter
+ML, MR = 40, 40
+CW     = PW - ML - MR
+HDR_H  = 48
+FOOT_H = 28
 
-# ── Colores Walmart ──────────────────────────────────────────────────────────
-BLUE   = colors.HexColor('#0053e2')
-YELLOW = colors.HexColor('#ffc220')
-GREEN  = colors.HexColor('#2a8703')
-RED    = colors.HexColor('#ea1100')
-ORANGE = colors.HexColor('#995213')
-DARK   = colors.HexColor('#1a1a1a')
-GRAY_D = colors.HexColor('#767676')
-GRAY_L = colors.HexColor('#f5f5f5')
-GRAY_B = colors.HexColor('#c9c9c9')
-WHITE  = colors.white
+C_BLUE   = colors.HexColor('#0053e2')
+C_YELLOW = colors.HexColor('#ffc220')
+C_ORANGE = colors.HexColor('#995213')
+C_DARK   = colors.HexColor('#1a1a1a')
+C_GRAY   = colors.HexColor('#767676')
+C_LGRAY  = colors.HexColor('#f5f5f5')
+C_BORDER = colors.HexColor('#c9c9c9')
+C_WHITE  = colors.white
+C_BLUE_L = colors.HexColor('#d6e4ff')
 
-# ── Datos del checklist ──────────────────────────────────────────────────────
 SECTIONS = [
-    {
-        'title': '1. Fachada',
-        'phase': 'HOT SALE  |  25 Mayo - 2 Junio 2026',
-        'items': [
-            {'id': 'hs1',  'mat': 'Lona Fachada',
-             'ubi': 'Fachada de la tienda',
-             'nota': 'En bastidor. Bien tensada, sin arrugas.'},
-        ]
-    },
-    {
-        'title': '2. Accesos',
-        'phase': 'HOT SALE  |  25 Mayo - 2 Junio 2026',
-        'items': [
-            {'id': 'hs2',  'mat': 'Aéreo Entrada',
-             'ubi': 'Accesos de la tienda',
-             'nota': 'A 3 m de altura, entre pendones de campaña Mundial.'},
-            {'id': 'hs3',  'mat': 'Torre de Entrada',
-             'ubi': 'Accesos de la tienda',
-             'nota': 'Torre armada y copete Hot Sale colocado en cada acceso.'},
-            {'id': 'hs4',  'mat': 'Backer Grande Ad Match',
-             'ubi': 'Accesos de la tienda',
-             'nota': 'Visible para clientes. En puertas corredizas si las tiene.'},
-        ]
-    },
-    {
-        'title': '3. Action Alley',
-        'phase': 'HOT SALE  |  25 Mayo - 2 Junio 2026',
-        'items': [
-            {'id': 'hs5',  'mat': 'Aéreo Pasillo',
-             'ubi': 'Action Alley',
-             'nota': 'Frente a línea de cajas, a 3 m. Intercalado con banderas Mundial.'},
-            {'id': 'hs6',  'mat': 'Laterales M6',
-             'ubi': 'Action Alley – Tren de pantallas',
-             'nota': 'Orden: Genérico / 18 MSI / Compra hoy / Genérico. Mitad del mueble.'},
-            {'id': 'hs7',  'mat': 'Laterales Grandes',
-             'ubi': 'Action Alley – Góndolas',
-             'nota': 'Uno c/2 cabeceras vacías. MG: 18 MSI–AYUDA–PROMO SKIP. Abarrotes: QR-60 min.'},
-        ]
-    },
-    {
-        'title': '4. Electrónica',
-        'phase': 'HOT SALE  |  25 Mayo - 2 Junio 2026',
-        'items': [
-            {'id': 'hs8',  'mat': 'Aéreo Electrónica y Telefonía',
-             'ubi': 'Electrónica y Telefonía',
-             'nota': 'A 3 m de altura, visible desde pasillo principal.'},
-            {'id': 'hs9',  'mat': 'Dangler Ad Match',
-             'ubi': 'Electrónica, Hogar y Línea Blanca',
-             'nota': 'En artículos >$300 que NO se imantan. Intercalado, sin saturar.'},
-            {'id': 'hs10', 'mat': 'Imán CE (Catálogo Extendido)',
-             'ubi': 'Electrónica, Hogar y Línea Blanca',
-             'nota': 'En artículos que sí se imantan. Intercalado, sin saturar.'},
-            {'id': 'hs11', 'mat': 'Fag Tag',
-             'ubi': 'Electrónica',
-             'nota': 'En productos participantes usando micas Fag Tag. Solo 1 versión.'},
-            {'id': 'hs12', 'mat': 'Dangler Pantalla',
-             'ubi': 'Mesas de TVs',
-             'nota': 'Esquina superior derecha de las pantallas. Intercalado.'},
-        ]
-    },
-    {
-        'title': '5. Línea Blanca',
-        'phase': 'HOT SALE  |  25 Mayo - 2 Junio 2026',
-        'items': [
-            {'id': 'hs13', 'mat': 'Maxi-Imanes',
-             'ubi': 'Línea Blanca y Electrónica',
-             'nota': 'Al centro de artículos imanables NO transportables. Esquinas superiores libres.'},
-            {'id': 'hs14', 'mat': 'Imán Producto de Exhibición',
-             'ubi': 'Línea Blanca',
-             'nota': 'Esquina superior DERECHA en artículos GDM – programa Venta Anticipada.'},
-            {'id': 'hs15', 'mat': 'Panza',
-             'ubi': 'Línea Blanca',
-             'nota': 'Esquina superior IZQUIERDA en productos participantes. Solo 1 versión.'},
-        ]
-    },
-    {
-        'title': '6. Hogar',
-        'phase': 'HOT SALE  |  25 Mayo - 2 Junio 2026',
-        'items': [
-            {'id': 'hs16', 'mat': 'Aéreo Envío Sin Costo',
-             'ubi': 'Departamento de Hogar',
-             'nota': 'A 3 m de altura. Visible desde el pasillo del Action Alley.'},
-        ]
-    },
-    {
-        'title': '7. Ropa',
-        'phase': 'HOT SALE  |  25 Mayo - 2 Junio 2026',
-        'items': [
-            {'id': 'hs17', 'mat': 'Aéreo Ropa – 18 MSI',
-             'ubi': 'Ropa – inicio del depto (frente a cajas)',
-             'nota': 'A 3 m. Primer aéreo al inicio del departamento.'},
-            {'id': 'hs18', 'mat': 'Aéreo Ropa – Promo Skip',
-             'ubi': 'Ropa – final del depto (lado consumibles)',
-             'nota': 'A 3 m. Segundo aéreo al final del departamento.'},
-        ]
-    },
-    {
-        'title': '8. Telefonía',
-        'phase': 'HOT SALE  |  25 Mayo - 2 Junio 2026',
-        'items': [
-            {'id': 'hs19', 'mat': 'Banderas Telefonía',
-             'ubi': 'Telefonía',
-             'nota': 'En productos participantes según guía de mercadeo. Cambian en parte superior.'},
-        ]
-    },
-    {
-        'title': '9. Kiosco',
-        'phase': 'HOT SALE  |  25 Mayo - 2 Junio 2026',
-        'items': [
-            {'id': 'hs20', 'mat': 'Copete Laptop',
-             'ubi': 'Kiosco',
-             'nota': 'SOLO en pantallas de Kioscos en línea. NO en productos de exhibición.'},
-            {'id': 'hs21', 'mat': 'Flecha Kiosco (si aplica)',
-             'ubi': 'Isla de .com',
-             'nota': 'A 3 m sobre módulo Walmart.com. Solo aplica a 27 tiendas.'},
-        ]
-    },
-    {
-        'title': '10. Baterías y Llantas',
-        'phase': 'HOT SALE  |  25 Mayo - 2 Junio 2026',
-        'items': [
-            {'id': 'hs22', 'mat': 'Backer Chico – Baterías',
-             'ubi': 'Exhibición de Baterías y Llantas',
-             'nota': 'Con cinta doble cara por la parte posterior. Sin tapar precios.'},
-        ]
-    },
-    {
-        'title': '11. Señalización de Precios – Tiendas Actualizadas',
-        'phase': 'HOT SALE  |  25 Mayo - 2 Junio 2026',
-        'items': [
-            {'id': 'hs23', 'mat': 'Insertos Chicos',
-             'ubi': 'Toda la tienda',
-             'nota': 'En porta precios pequeños. Sin rotulado manual.'},
-            {'id': 'hs24', 'mat': 'Insertos Grandes',
-             'ubi': 'Toda la tienda',
-             'nota': 'En porta precios grandes. Sin rotulado manual.'},
-        ]
-    },
-    {
-        'title': '12. Señalización de Precios – Tiendas NO Actualizadas',
-        'phase': 'HOT SALE  |  25 Mayo - 2 Junio 2026',
-        'items': [
-            {'id': 'hs25', 'mat': 'Insertos Chicos',
-             'ubi': 'Toda la tienda',
-             'nota': 'En porta precios pequeños. Distinguir de tiendas actualizadas.'},
-            {'id': 'hs26', 'mat': 'Backers Chicos',
-             'ubi': 'Action Alley',
-             'nota': 'Precios >5 cifras en porta precios chicos. Sin rotulado manual.'},
-            {'id': 'hs27', 'mat': 'Backers Grandes',
-             'ubi': 'Action Alley',
-             'nota': 'Precios >5 cifras en cabeceras o islas. Info completa con plantilla.'},
-            {'id': 'hs28', 'mat': 'Backers Grandes (Agotados)',
-             'ubi': 'Action Alley',
-             'nota': 'Para señalizar inexistencias o artículos agotados.'},
-        ]
-    },
-    {
-        'title': '13. Centro Experiencia BAIT (si aplica)',
-        'phase': 'CEB  |  Solo tiendas en listado',
-        'items': [
-            {'id': 'ceb1', 'mat': 'Standee con Pata – Telefonía',
-             'ubi': 'Centro de Experiencia BAIT',
-             'nota': 'En accesos del CEB. Sin bloquear paso de clientes ni carritos.'},
-        ]
-    },
+    ('🏪  Fachada', [
+        ('Lona Fachada',                  'Fachada de la tienda',
+         'En bastidor. Bien tensada, sin arrugas.'),
+    ]),
+    ('🚪  Accesos', [
+        ('Aéreo Entrada',                 'Accesos de la tienda',
+         'A 3 m de altura, entre pendones de campaña Mundial.'),
+        ('Torre de Entrada',              'Accesos de la tienda',
+         'Torre armada y copete Hot Sale colocado en cada acceso.'),
+        ('Backer Grande Ad Match',        'Accesos de la tienda',
+         'Visible al cliente. En puertas corredizas si las tiene.'),
+    ]),
+    ('🛒  Action Alley', [
+        ('Aéreo Pasillo',                 'Action Alley',
+         'Frente a línea de cajas, a 3 m. Intercalado con banderas Mundial.'),
+        ('Laterales M6',                  'Action Alley – Tren de pantallas',
+         'Orden: Genérico / 18 MSI / Compra hoy / Genérico. Mitad del mueble.'),
+        ('Laterales Grandes',             'Action Alley – Góndolas',
+         '1 c/2 cabeceras vacías. MG: 18MSI–AYUDA–PROMO SKIP. Abarrotes: QR-60 min.'),
+    ]),
+    ('📱  Electrónica', [
+        ('Aéreo Electrónica y Telefonía', 'Electrónica y Telefonía',
+         'A 3 m. Visible desde pasillo principal.'),
+        ('Dangler Ad Match',              'Electrónica, Hogar y Línea Blanca',
+         'En artículos >$300 que NO se imantan. Intercalado, sin saturar.'),
+        ('Imán CE (Catálogo Extendido)',  'Electrónica, Hogar y Línea Blanca',
+         'En artículos que sí se imantan. Intercalado, sin saturar.'),
+        ('Fag Tag',                       'Electrónica',
+         'En productos participantes con micas Fag Tag. Solo 1 versión.'),
+        ('Dangler Pantalla',              'Mesas de TVs',
+         'Esquina superior derecha. Intercalado con otras señalizaciones.'),
+    ]),
+    ('🍳  Línea Blanca', [
+        ('Maxi-Imanes',                   'Línea Blanca y Electrónica',
+         'Al centro de artículos imanables NO transportables. Esquinas superiores libres.'),
+        ('Imán Producto de Exhibición',   'Línea Blanca',
+         'Esquina superior DERECHA. Artículos GDM del programa Venta Anticipada.'),
+        ('Panza',                         'Línea Blanca',
+         'Esquina superior IZQUIERDA en productos participantes. Solo 1 versión.'),
+    ]),
+    ('🏠  Hogar', [
+        ('Aéreo Envío Sin Costo',         'Departamento de Hogar',
+         'A 3 m. Visible desde el pasillo del Action Alley.'),
+    ]),
+    ('👕  Ropa', [
+        ('Aéreo Ropa – 18 MSI',           'Ropa – inicio (frente a cajas)',
+         'A 3 m. Primer aéreo al inicio del departamento.'),
+        ('Aéreo Ropa – Promo Skip',       'Ropa – final (lado consumibles)',
+         'A 3 m. Segundo aéreo al final del departamento.'),
+    ]),
+    ('📲  Telefonía', [
+        ('Banderas Telefonía',            'Telefonía',
+         'En productos participantes según guía de mercadeo.'),
+    ]),
+    ('💻  Kiosco', [
+        ('Copete Laptop',                 'Kiosco',
+         'SOLO en pantallas de Kioscos en línea. NO en productos de exhibición.'),
+        ('Flecha Kiosco (si aplica)',     'Isla de .com',
+         'A 3 m sobre módulo Walmart.com. Solo 27 tiendas.'),
+    ]),
+    ('🔋  Baterías y Llantas', [
+        ('Backer Chico – Baterías',       'Exhibición Baterías y Llantas',
+         'Con cinta doble cara por la parte posterior. Sin tapar precios.'),
+    ]),
+    ('🏷️  Señalización – Imagen Nueva', [
+        ('Insertos Chicos',               'Toda la tienda',
+         'En porta precios pequeños. Sin rotulado manual.'),
+        ('Insertos Grandes',              'Toda la tienda',
+         'En porta precios grandes. Sin rotulado manual.'),
+    ]),
+    ('🏷️  Señalización – Imagen Vieja', [
+        ('Insertos Chicos',               'Toda la tienda',
+         'En porta precios pequeños. Distinguir de Imagen Nueva.'),
+        ('Backers Chicos',                'Action Alley',
+         'Precios >5 cifras en porta precios chicos. Sin rotulado manual.'),
+        ('Backers Grandes',               'Action Alley',
+         'Precios >5 cifras en cabeceras o islas. Con plantilla completa.'),
+        ('Backers Grandes (Agotados)',    'Action Alley',
+         'Para señalizar inexistencias o artículos agotados.'),
+    ]),
 ]
 
 
-# ── Clase generadora ─────────────────────────────────────────────────────────
-class ChecklistPDF:
-
-    def __init__(self, filepath: str):
-        self.c        = pdf.Canvas(filepath, pagesize=letter)
+class PDF:
+    def __init__(self, path):
+        self.c        = rl.Canvas(path, pagesize=letter)
         self.c.setTitle('Checklist Scouting Hot Sale 2026')
-        self.c.setAuthor('Walmart Supercenter')
-        self.page_num = 1
+        self.page     = 1
         self.y        = 0
         self._new_page(first=True)
 
-    # ── Página ───────────────────────────────────────────────────────────────
-
-    def _new_page(self, first: bool = False):
+    # ── Página ────────────────────────────────────────────────────────────────
+    def _new_page(self, first=False):
         if not first:
-            self._draw_footer()
+            self._footer()
             self.c.showPage()
-            self.page_num += 1
-        self._draw_header()
-        self.y = PH - HDR_H - 6
+            self.page += 1
+        self._header()
+        self.y = PH - HDR_H - 8
 
-    def _needs_space(self, needed: float) -> bool:
-        return self.y - needed < Y_FOOT
-
-    def _ensure(self, needed: float):
-        if self._needs_space(needed):
+    def _need(self, h):
+        if self.y - h < FOOT_H + 8:
             self._new_page()
 
-    # ── Header ───────────────────────────────────────────────────────────────
-
-    def _draw_header(self):
+    # ── Header ────────────────────────────────────────────────────────────────
+    def _header(self):
         c = self.c
-        c.setFillColor(BLUE)
+        c.setFillColor(C_BLUE)
         c.rect(0, PH - HDR_H, PW, HDR_H, fill=1, stroke=0)
-
-        c.setFillColor(YELLOW)
-        c.setFont('Helvetica-Bold', 15)
-        c.drawString(ML, PH - 26, 'Walmart')
-
-        c.setFillColor(WHITE)
-        c.setFont('Helvetica-Bold', 11)
-        c.drawString(ML + 78, PH - 26, 'Scouting Hot Sale 2026  –  Checklist de Materiales')
-
+        # Título
+        c.setFillColor(C_YELLOW)
+        c.setFont('Helvetica-Bold', 13)
+        c.drawString(ML, PH - 22, 'Walmart  |  Scouting Hot Sale 2026')
+        # Subtítulo
+        c.setFillColor(C_WHITE)
         c.setFont('Helvetica', 8)
-        c.drawString(ML, PH - 42, (
-            'Walmart Supercenter  |  Señalética y Materiales de Comunicación'
-            f'  |  Página {self.page_num}'
-        ))
+        c.drawString(ML, PH - 36,
+            'Checklist de Materiales de Comunicación  |  Vigencia: 25 Mayo – 2 Junio 2026'
+            f'  |  Pág. {self.page}')
 
-    # ── Footer ───────────────────────────────────────────────────────────────
-
-    def _draw_footer(self):
+    # ── Footer ────────────────────────────────────────────────────────────────
+    def _footer(self):
         c = self.c
-        c.setStrokeColor(GRAY_B)
-        c.setLineWidth(0.5)
-        c.line(ML, Y_FOOT - 8, PW - ML, Y_FOOT - 8)
-        c.setFillColor(GRAY_D)
+        c.setStrokeColor(C_BORDER)
+        c.setLineWidth(0.4)
+        c.line(ML, FOOT_H, PW - MR, FOOT_H)
+        c.setFillColor(C_GRAY)
         c.setFont('Helvetica', 6.5)
-        c.drawString(ML, Y_FOOT - 20,
-            'CDI WSC Hot Sale 2026  |  Vigencia: 25 de Mayo al 2 de Junio de 2026'
-            '  |  Dudas: antonio.raul.tellez@walmart.com')
+        c.drawString(ML, FOOT_H - 10,
+            'CDI WSC HOT SALE 2026  |  Dudas: antonio.raul.tellez@walmart.com')
 
-    # ── Sección de datos generales ───────────────────────────────────────────
-
-    def draw_info_box(self):
-        BOX_H = 112
-        self._ensure(BOX_H + 8)
+    # ── Bloque de datos de visita ─────────────────────────────────────────────
+    def info_block(self):
+        BOX = 90
+        self._need(BOX + 6)
         c, y = self.c, self.y
 
         # Fondo
-        c.setFillColor(GRAY_L)
-        c.rect(ML, y - BOX_H, CW, BOX_H, fill=1, stroke=0)
-        c.setStrokeColor(GRAY_B)
-        c.setLineWidth(0.5)
-        c.rect(ML, y - BOX_H, CW, BOX_H, fill=0, stroke=1)
+        c.setFillColor(C_LGRAY)
+        c.rect(ML, y - BOX, CW, BOX, fill=1, stroke=0)
+        c.setStrokeColor(C_BORDER)
+        c.setLineWidth(0.4)
+        c.rect(ML, y - BOX, CW, BOX, fill=0, stroke=1)
 
-        # Título
-        c.setFillColor(BLUE)
-        c.setFont('Helvetica-Bold', 10)
-        c.drawString(ML + 8, y - 14, 'Datos de la Visita')
+        # Título del bloque
+        c.setFillColor(C_BLUE)
+        c.setFont('Helvetica-Bold', 9)
+        c.drawString(ML + 8, y - 13, 'Datos de la Visita')
 
-        # Dos columnas de campos
-        half = CW / 2 - 6
-        rows = [
-            [('# Tienda', 'info_num', ML + 8), ('Nombre / Ciudad', 'info_nombre', ML + 8 + half + 12)],
-            [('Auditor',  'info_aud', ML + 8), ('Fecha',          'info_fecha',  ML + 8 + half + 12)],
+        # Líneas de datos en dos columnas
+        col_w = (CW - 24) / 2
+        fields = [
+            ('# Tienda:', '______________________________',  ML + 8,           y - 32),
+            ('Nombre / Ciudad:', '_____________________',    ML + 8 + col_w + 16, y - 32),
+            ('Auditor:', '_________________________________', ML + 8,           y - 54),
+            ('Fecha:', '___________________________________', ML + 8 + col_w + 16, y - 54),
         ]
-        for ri, row in enumerate(rows):
-            row_y = y - 32 - ri * 28
-            for label, fname, lx in row:
-                c.setFillColor(GRAY_D)
-                c.setFont('Helvetica', 7.5)
-                c.drawString(lx, row_y, label)
-                c.acroForm.textfield(
-                    name=fname,
-                    tooltip=label,
-                    x=lx, y=row_y - 16,
-                    width=half, height=14,
-                    fontSize=9,
-                    fillColor=WHITE,
-                    borderColor=GRAY_B,
-                    borderStyle='solid',
-                    textColor=DARK,
-                    forceBorder=True,
-                )
+        for label, blank, fx, fy in fields:
+            c.setFillColor(C_GRAY)
+            c.setFont('Helvetica-Bold', 8)
+            c.drawString(fx, fy, label)
+            c.setFillColor(C_DARK)
+            c.setFont('Helvetica', 9)
+            label_w = c.stringWidth(label, 'Helvetica-Bold', 8) + 4
+            c.drawString(fx + label_w, fy, blank)
 
-        # Tipo de tienda (checkboxes)
-        cb_y = y - 92
-        c.setFillColor(GRAY_D)
-        c.setFont('Helvetica', 7.5)
-        c.drawString(ML + 8, cb_y, 'Tipo de tienda:')
+        # Tipo de imagen con cuadritos
+        ty = y - 76
+        c.setFillColor(C_GRAY)
+        c.setFont('Helvetica-Bold', 8)
+        c.drawString(ML + 8, ty, 'Tipo de imagen:')
+        for i, opt in enumerate(['Imagen Nueva', 'Imagen Vieja']):
+            bx = ML + 90 + i * 110
+            c.setStrokeColor(C_DARK)
+            c.setLineWidth(0.8)
+            c.rect(bx, ty - 9, 10, 10, fill=0, stroke=1)
+            c.setFillColor(C_DARK)
+            c.setFont('Helvetica', 8.5)
+            c.drawString(bx + 13, ty - 1, opt)
 
-        for i, label in enumerate(['Actualizada', 'No Actualizada', 'CEB BAIT']):
-            cx = ML + 78 + i * 100
-            c.acroForm.checkbox(
-                name=f'tipo_{i}',
-                tooltip=label,
-                x=cx, y=cb_y - 10,
-                size=10,
-                fillColor=WHITE,
-                borderColor=GRAY_D,
-                borderStyle='solid',
-                forceBorder=True,
-            )
-            c.setFillColor(DARK)
-            c.setFont('Helvetica', 8)
-            c.drawString(cx + 13, cb_y - 2, label)
+        self.y = y - BOX - 8
 
-        self.y = y - BOX_H - 8
+    # ── Encabezado de sección ─────────────────────────────────────────────────
+    def section_header(self, title):
+        H = 20
+        self._need(H + 36)   # no dejar huérfano el header
+        c, y = self.c, self.y
+        c.setFillColor(C_BLUE)
+        c.rect(ML, y - H, CW, H, fill=1, stroke=0)
+        c.setFillColor(C_WHITE)
+        c.setFont('Helvetica-Bold', 9.5)
+        c.drawString(ML + 8, y - 13, title)
+        self.y = y - H - 2
 
-    # ── Encabezado de sección ────────────────────────────────────────────────
-
-    def draw_section_header(self, title: str, phase: str):
-        self._ensure(SEC_H + ITEM_H)   # no dejar header huérfano
+    # ── Fila de ítem ─────────────────────────────────────────────────────────
+    def item_row(self, num, mat, ubi, nota, shade=False):
+        # Calcular altura necesaria (la nota puede ser larga)
+        nota_lines = max(1, len(nota) // 72 + 1)
+        H = max(38, 14 + nota_lines * 10 + 6)
+        self._need(H)
         c, y = self.c, self.y
 
-        c.setFillColor(BLUE)
-        c.rect(ML, y - SEC_H, CW, SEC_H, fill=1, stroke=0)
+        # Fondo
+        if shade:
+            c.setFillColor(C_LGRAY)
+            c.rect(ML, y - H, CW, H, fill=1, stroke=0)
 
-        c.setFillColor(WHITE)
-        c.setFont('Helvetica-Bold', 10)
-        c.drawString(ML + 8, y - 14, title)
-
-        c.setFont('Helvetica', 7.5)
-        c.drawString(ML + 8, y - 26, phase)
-
-        self.y = y - SEC_H - 2
-
-    # ── Ítem del checklist ───────────────────────────────────────────────────
-
-    def draw_item(self, item: dict, row_num: int):
-        self._ensure(ITEM_H)
-        c, y = self.c, self.y
-
-        # Fondo alternado
-        if row_num % 2 == 0:
-            c.setFillColor(GRAY_L)
-            c.rect(ML, y - ITEM_H, CW, ITEM_H, fill=1, stroke=0)
-
-        # Línea divisoria inferior
-        c.setStrokeColor(GRAY_B)
+        # Borde inferior
+        c.setStrokeColor(C_BORDER)
         c.setLineWidth(0.3)
-        c.line(ML, y - ITEM_H, ML + CW, y - ITEM_H)
+        c.line(ML, y - H, ML + CW, y - H)
+
+        # Número
+        c.setFillColor(C_GRAY)
+        c.setFont('Helvetica', 8)
+        c.drawString(ML + 4, y - 13, str(num))
 
         # Nombre del material
-        c.setFillColor(DARK)
+        c.setFillColor(C_DARK)
         c.setFont('Helvetica-Bold', 9.5)
-        c.drawString(ML + 8, y - 13, item['mat'])
+        c.drawString(ML + 18, y - 13, mat)
 
         # Ubicación
-        c.setFillColor(GRAY_D)
+        c.setFillColor(C_GRAY)
         c.setFont('Helvetica', 8)
-        c.drawString(ML + 8, y - 24, f"Ubicación: {item['ubi']}")
+        c.drawString(ML + 18, y - 24, f'Ubicación: {ubi}')
 
         # Nota
-        c.setFillColor(ORANGE)
+        c.setFillColor(C_ORANGE)
         c.setFont('Helvetica-Oblique', 7.5)
-        nota = item['nota']
-        if len(nota) > 98:
-            nota = nota[:95] + '...'
-        c.drawString(ML + 8, y - 34, f"Nota: {nota}")
+        # Wrap manual de la nota
+        words, line, lines_out = nota.split(), '', []
+        for w in words:
+            test = (line + ' ' + w).strip()
+            if c.stringWidth(test, 'Helvetica-Oblique', 7.5) < CW - 260:
+                line = test
+            else:
+                lines_out.append(line)
+                line = w
+        if line:
+            lines_out.append(line)
+        for i, l in enumerate(lines_out):
+            c.drawString(ML + 18, y - 34 - i * 9, l if i == 0 else f'  {l}')
 
-        # ── Botones de estatus ──────────────────────────────────────────────
-        radio_bottom = y - ITEM_H + 12   # 12 pt desde el piso del ítem
-        radio_size   = 10
-
-        statuses = [
-            ('ok',  'OK',          GREEN,  ML + 8),
-            ('bad', 'No instalado', RED,   ML + 8 + 80),
-            ('wrn', 'Incorrecto',  ORANGE, ML + 8 + 175),
+        # ── Casillas de verificación ──────────────────────────────────────────
+        box_y    = y - H + 8
+        box_size = 9
+        checks   = [
+            ('OK',         C_DARK,   ML + CW - 170),
+            ('Faltante',   C_DARK,   ML + CW - 118),
+            ('Incorrecto', C_DARK,   ML + CW - 58),
         ]
-        for val, label, clr, rx in statuses:
-            c.setFillColor(clr)
-            c.setFont('Helvetica-Bold', 7.5)
-            c.drawString(rx + radio_size + 3, radio_bottom + 1, label)
-            c.acroForm.radio(
-                name=f"est_{item['id']}",
-                tooltip=f"{label}: {item['mat']}",
-                value=val,
-                selected=False,
-                x=rx, y=radio_bottom,
-                buttonStyle='circle',
-                borderStyle='solid',
-                size=radio_size,
-                borderColor=clr,
-                fillColor=WHITE,
-                textColor=clr,
-                forceBorder=True,
-            )
+        for label, clr, bx in checks:
+            c.setStrokeColor(C_DARK)
+            c.setLineWidth(0.7)
+            c.rect(bx, box_y, box_size, box_size, fill=0, stroke=1)
+            c.setFillColor(C_DARK)
+            c.setFont('Helvetica', 7.5)
+            c.drawString(bx + box_size + 2, box_y + 1, label)
 
-        # Campo de comentarios
-        cmt_x = ML + 8 + 265
-        cmt_w = CW - 265 - 16
-        c.setFillColor(GRAY_D)
+        # Línea de comentario
+        c.setFillColor(C_GRAY)
         c.setFont('Helvetica', 7)
-        c.drawString(cmt_x, radio_bottom + 1, 'Comentarios:')
-        c.acroForm.textfield(
-            name=f"cmt_{item['id']}",
-            tooltip=f"Comentarios – {item['mat']}",
-            x=cmt_x + 56, y=radio_bottom - 1,
-            width=cmt_w - 56, height=12,
-            fontSize=7,
-            fillColor=WHITE,
-            borderColor=GRAY_B,
-            borderStyle='underlined',
-            textColor=DARK,
-            forceBorder=True,
-        )
+        c.drawString(ML + 18, box_y + 1, 'Comentario:')
+        c.setStrokeColor(C_BORDER)
+        c.setLineWidth(0.5)
+        c.line(ML + 70, box_y, ML + CW - 180, box_y)
 
-        self.y = y - ITEM_H
+        self.y = y - H
 
-    # ── Firma ────────────────────────────────────────────────────────────────
-
-    def draw_signature(self):
-        self._ensure(55)
-        c, y = self.c, self.y - 10
-
-        c.setFillColor(DARK)
+    # ── Firma ─────────────────────────────────────────────────────────────────
+    def signature(self):
+        self._need(48)
+        c, y = self.c, self.y - 6
+        c.setFillColor(C_DARK)
         c.setFont('Helvetica-Bold', 9)
         c.drawString(ML, y, 'Firma del Auditor')
-
-        c.setStrokeColor(DARK)
-        c.setLineWidth(1)
-        c.line(ML, y - 28, ML + 200, y - 28)
-
-        c.setFillColor(GRAY_D)
+        c.setStrokeColor(C_DARK)
+        c.setLineWidth(0.8)
+        c.line(ML, y - 24, ML + 180, y - 24)
+        c.setFillColor(C_GRAY)
         c.setFont('Helvetica', 7.5)
-        c.drawString(ML, y - 38, 'Nombre y firma')
-
-        self.y = y - 50
-
-    # ── Guardar ──────────────────────────────────────────────────────────────
+        c.drawString(ML, y - 34, 'Nombre y firma')
+        self.y = y - 44
 
     def save(self):
-        self._draw_footer()
+        self._footer()
         self.c.save()
 
 
-# ── Main ─────────────────────────────────────────────────────────────────────
+# ── Main ──────────────────────────────────────────────────────────────────────
 def main():
-    out = '/Users/a0t0nbw/workspace/store-checklist/checklist-hot-sale-2026.pdf'
-    doc = ChecklistPDF(out)
+    import shutil
+    out  = '/Users/a0t0nbw/workspace/store-checklist/checklist-hot-sale-2026.pdf'
+    dest = "/Users/a0t0nbw/Rau Ü/08 Code Puppy/06 Souting Hot Sale 2026/checklist-hot-sale-2026.pdf"
 
-    doc.draw_info_box()
+    doc = PDF(out)
+    doc.info_block()
 
-    for row_num, sec in enumerate(SECTIONS):
-        doc.draw_section_header(sec['title'], sec['phase'])
-        for item in sec['items']:
-            doc.draw_item(item, row_num)
-            row_num += 1
+    num = 1
+    for sec_title, items in SECTIONS:
+        doc.section_header(sec_title)
+        for mat, ubi, nota in items:
+            doc.item_row(num, mat, ubi, nota, shade=(num % 2 == 0))
+            num += 1
 
-    doc.draw_signature()
+    doc.signature()
     doc.save()
-    print(f'✅ PDF generado: {out}')
+
+    shutil.copy(out, dest)
+    print(f'✅  {out}')
+    print(f'✅  {dest}')
 
 
 if __name__ == '__main__':
