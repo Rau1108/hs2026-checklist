@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Scouting Hot Sale 2026 — Checklist</title>
+  <title>Scouting Hot Sale 2026</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
-            wblue:  { 100: '#0053e2', 110: '#004acc', 130: '#003eb3' },
-            spark:  { 10: '#fff8e7', 100: '#ffc220', 140: '#995213' },
-            wred:   { 100: '#ea1100' },
-            wgreen: { 100: '#2a8703' },
-            wgray:  { 10: '#f5f5f5', 50: '#c9c9c9', 100: '#767676', 160: '#1a1a1a' },
+            wblue:  { 100:'#0053e2', 110:'#004acc', 130:'#003eb3' },
+            spark:  { 10:'#fff8e7', 100:'#ffc220', 140:'#995213' },
+            wred:   { 100:'#ea1100' },
+            wgreen: { 100:'#2a8703' },
+            wgray:  { 10:'#f5f5f5', 50:'#c9c9c9', 100:'#767676', 160:'#1a1a1a' },
           }
         }
       }
@@ -23,422 +23,510 @@
   <style>
     @media print {
       .no-print { display: none !important; }
-      body { font-size: 10pt; }
-      .section-block { page-break-inside: avoid; }
-      .item-card { border: 1px solid #c9c9c9; margin-bottom: 6px; }
-      .status-btn { border: 1px solid currentColor !important; font-size: 8pt; padding: 2px 5px !important; }
+      body { background: white !important; font-size: 10pt; }
+      .item-card { border: 1px solid #c9c9c9 !important; }
       .status-btn.active { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .sec-hdr { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       header { -webkit-print-color-adjust: exact; print-color-adjust: exact; background:#0053e2 !important; }
-      .sec-header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
     .btn-ok.active  { background:#2a8703; color:#fff; border-color:#2a8703; }
     .btn-bad.active { background:#ea1100; color:#fff; border-color:#ea1100; }
     .btn-wrn.active { background:#ffc220; color:#995213; border-color:#ffc220; }
-
-    .item-card { transition: background .1s; }
     .item-card:focus-within { background:#f5f5f5; }
-
-    /* Smooth hide/show for conditional items */
-    .cond-item { transition: opacity .2s; }
-    .cond-item.hidden { display: none; }
+    .saved-card:hover { background:#f0f5ff; }
   </style>
 </head>
 <body class="bg-wgray-10 text-wgray-160 font-sans">
 
-  <!-- ═══ STICKY PROGRESS BAR ═══ -->
-  <div id="sticky-bar" class="sticky top-0 z-50 bg-wblue-100 text-white px-4 py-2 flex items-center gap-3 shadow-lg no-print">
-    <span class="text-sm font-bold flex-1 truncate" id="bar-store">Hot Sale 2026 — Scouting</span>
-    <span class="text-xs bg-white/20 rounded-full px-2 py-0.5" id="bar-pct">0 / 0</span>
-    <div class="w-24 bg-white/30 rounded-full h-2">
-      <div id="bar-fill" class="bg-spark-100 h-2 rounded-full transition-all" style="width:0%"></div>
+<!-- STICKY TOP BAR -->
+<div class="sticky top-0 z-50 bg-wblue-100 text-white px-4 py-2 flex items-center gap-2 shadow-lg no-print">
+  <span class="text-sm font-bold flex-1 truncate" id="bar-label">Hot Sale 2026</span>
+  <span class="text-xs bg-white/20 rounded-full px-2 py-0.5" id="bar-pct">0/0</span>
+  <div class="w-20 bg-white/30 rounded-full h-2">
+    <div id="bar-fill" class="bg-spark-100 h-2 rounded-full transition-all" style="width:0%"></div>
+  </div>
+  <span class="text-xs text-green-300 ml-1 hidden" id="saved-indicator">✓ guardado</span>
+</div>
+
+<!-- PRINT HEADER -->
+<div class="hidden print:block p-4" style="background:#0053e2;color:#fff">
+  <p style="font-size:15pt;font-weight:bold;margin:0">Walmart — Scouting Hot Sale 2026</p>
+  <p style="font-size:9pt;margin:4px 0 0">Checklist de Materiales de Comunicación</p>
+</div>
+
+<main class="max-w-2xl mx-auto px-3 py-4 space-y-4">
+
+  <!-- TIENDAS GUARDADAS -->
+  <section id="stores-panel" class="bg-white rounded-2xl shadow p-4 no-print hidden">
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="text-sm font-bold text-wblue-100">📂 Tiendas guardadas</h2>
+      <button onclick="closeStoresPanel()" class="text-xs text-wgray-100 underline">cerrar</button>
+    </div>
+    <div id="stores-list" class="space-y-1 max-h-52 overflow-y-auto"></div>
+  </section>
+
+  <!-- DATOS DE LA VISITA -->
+  <section class="bg-white rounded-2xl shadow p-4">
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="text-base font-bold text-wblue-100">📋 Datos de la visita</h2>
+      <div class="flex gap-2 no-print">
+        <button onclick="toggleStoresPanel()" title="Tiendas guardadas"
+          class="text-xs px-3 py-1.5 rounded-full border border-wgray-50 text-wgray-100 hover:bg-wgray-10">
+          📂 Mis tiendas
+        </button>
+        <button onclick="newStore()"
+          class="text-xs px-3 py-1.5 rounded-full bg-wblue-100 text-white font-semibold hover:bg-wblue-110">
+          + Nueva tienda
+        </button>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label class="block text-xs font-semibold text-wgray-100 mb-1" for="f-num"># Tienda</label>
+        <input id="f-num" type="number" inputmode="numeric" placeholder="2145"
+          class="w-full border border-wgray-50 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-wblue-100"
+          oninput="onFieldChange()" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-wgray-100 mb-1" for="f-nombre">Nombre / Ciudad</label>
+        <input id="f-nombre" type="text" placeholder="Lomas Toreo"
+          class="w-full border border-wgray-50 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-wblue-100"
+          oninput="onFieldChange()" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-wgray-100 mb-1" for="f-auditor">Auditor</label>
+        <input id="f-auditor" type="text" placeholder="Nombre completo"
+          class="w-full border border-wgray-50 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-wblue-100"
+          oninput="onFieldChange()" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-wgray-100 mb-1" for="f-fecha">Fecha</label>
+        <input id="f-fecha" type="date"
+          class="w-full border border-wgray-50 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-wblue-100"
+          oninput="onFieldChange()" />
+      </div>
+    </div>
+
+    <!-- TIPO DE IMAGEN -->
+    <div class="mt-4 pt-3 border-t border-wgray-10">
+      <p class="text-xs font-semibold text-wgray-100 mb-2">Tipo de imagen</p>
+      <div class="flex gap-2 flex-wrap">
+        <button class="tipo-btn active text-sm font-semibold px-4 py-2 rounded-xl border-2 border-wblue-100 text-wblue-100 bg-blue-50 transition"
+          data-tipo="nueva" onclick="setTipo(this)">🆕 Imagen Nueva</button>
+        <button class="tipo-btn text-sm font-semibold px-4 py-2 rounded-xl border-2 border-wgray-50 text-wgray-100 transition"
+          data-tipo="vieja" onclick="setTipo(this)">🏪 Imagen Vieja</button>
+      </div>
+      <p class="text-xs font-semibold text-wgray-100 mt-3 mb-2">Extras</p>
+      <div class="flex gap-2 flex-wrap">
+        <button class="extra-btn text-sm font-semibold px-4 py-2 rounded-xl border-2 border-wgray-50 text-wgray-100 transition"
+          data-extra="kiosco" onclick="toggleExtra(this)">💻 Isla / Kiosco .com</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTADOR RÁPIDO -->
+  <div class="grid grid-cols-3 gap-2 no-print">
+    <div class="bg-white rounded-2xl shadow p-3 text-center">
+      <p id="cnt-ok"  class="text-2xl font-bold text-wgreen-100">0</p>
+      <p class="text-xs text-wgray-100 mt-0.5">✅ OK</p>
+    </div>
+    <div class="bg-white rounded-2xl shadow p-3 text-center">
+      <p id="cnt-bad" class="text-2xl font-bold text-wred-100">0</p>
+      <p class="text-xs text-wgray-100 mt-0.5">❌ Faltante</p>
+    </div>
+    <div class="bg-white rounded-2xl shadow p-3 text-center">
+      <p id="cnt-wrn" class="text-2xl font-bold text-spark-140">0</p>
+      <p class="text-xs text-wgray-100 mt-0.5">⚠️ Incorrecto</p>
     </div>
   </div>
 
-  <!-- ═══ HEADER (print only) ═══ -->
-  <div class="hidden print:block bg-wblue-100 text-white p-4" style="background:#0053e2;color:#fff;padding:14px;">
-    <p style="font-size:16pt;font-weight:bold;margin:0;">🛒 Scouting Hot Sale 2026 — Checklist de Materiales</p>
-    <p style="font-size:9pt;margin:4px 0 0;">Walmart Supercenter | Señalética y Materiales de Comunicación</p>
+  <!-- CHECKLIST -->
+  <div id="checklist-root" class="space-y-4"></div>
+
+  <!-- OBSERVACIONES -->
+  <section class="bg-white rounded-2xl shadow p-4">
+    <h2 class="text-base font-bold text-wblue-100 mb-3">📝 Observaciones generales</h2>
+    <textarea id="f-obs" rows="4" placeholder="Notas adicionales sobre la visita…"
+      class="w-full border border-wgray-50 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-wblue-100 resize-none"
+      oninput="onFieldChange()"></textarea>
+  </section>
+
+  <!-- FIRMA -->
+  <section class="bg-white rounded-2xl shadow p-4">
+    <h2 class="text-base font-bold text-wblue-100 mb-3">✍️ Firma del auditor</h2>
+    <div class="border-b-2 border-wgray-160 h-12 mt-6"></div>
+    <p class="text-xs text-wgray-100 mt-1">Nombre y firma</p>
+  </section>
+
+  <!-- BOTONES -->
+  <div class="flex gap-3 pb-8 no-print">
+    <button onclick="newStore()"
+      class="flex-1 py-3 rounded-2xl border-2 border-wgray-50 text-wgray-100 font-semibold text-sm hover:bg-wgray-10 transition">
+      🔄 Nueva tienda
+    </button>
+    <button onclick="printPDF()"
+      class="flex-1 py-3 rounded-2xl bg-wblue-100 text-white font-semibold text-sm hover:bg-wblue-110 transition shadow">
+      🖨️ Guardar PDF
+    </button>
   </div>
 
-  <main class="max-w-2xl mx-auto px-3 py-4 space-y-4">
-
-    <!-- ═══ DATOS GENERALES ═══ -->
-    <section class="bg-white rounded-2xl shadow p-4">
-      <h2 class="text-base font-bold text-wblue-100 mb-3 flex items-center gap-2">
-        <span class="text-xl">📋</span> Datos de la visita
-      </h2>
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="block text-xs font-semibold text-wgray-100 mb-1" for="f-num"># Tienda</label>
-          <input id="f-num" type="number" inputmode="numeric" placeholder="2145"
-            class="w-full border border-wgray-50 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-wblue-100"
-            oninput="updateBarLabel()" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-wgray-100 mb-1" for="f-nombre">Nombre / Ciudad</label>
-          <input id="f-nombre" type="text" placeholder="Lomas Toreo"
-            class="w-full border border-wgray-50 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-wblue-100"
-            oninput="updateBarLabel()" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-wgray-100 mb-1" for="f-auditor">Auditor</label>
-          <input id="f-auditor" type="text" placeholder="Nombre completo"
-            class="w-full border border-wgray-50 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-wblue-100" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-wgray-100 mb-1" for="f-fecha">Fecha</label>
-          <input id="f-fecha" type="date"
-            class="w-full border border-wgray-50 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-wblue-100" />
-        </div>
-      </div>
-
-      <!-- Tipo de tienda -->
-      <div class="mt-4 pt-3 border-t border-wgray-10">
-        <p class="text-xs font-semibold text-wgray-100 mb-2">Tipo de tienda</p>
-        <div class="flex flex-wrap gap-2">
-          <button class="tipo-btn active px-3 py-1.5 rounded-full text-xs font-semibold border-2 border-wblue-100 text-wblue-100 bg-blue-50"
-            data-tipo="actualizada" onclick="setTipo(this)">Actualizada</button>
-          <button class="tipo-btn px-3 py-1.5 rounded-full text-xs font-semibold border-2 border-wgray-50 text-wgray-100"
-            data-tipo="no-actualizada" onclick="setTipo(this)">No Actualizada</button>
-        </div>
-        <p class="text-xs font-semibold text-wgray-100 mt-3 mb-2">Extras</p>
-        <div class="flex flex-wrap gap-2">
-          <button class="extra-btn px-3 py-1.5 rounded-full text-xs font-semibold border-2 border-wgray-50 text-wgray-100"
-            data-extra="ceb" onclick="toggleExtra(this)">Centro Experiencia BAIT</button>
-          <button class="extra-btn px-3 py-1.5 rounded-full text-xs font-semibold border-2 border-wgray-50 text-wgray-100"
-            data-extra="kiosco" onclick="toggleExtra(this)">Isla / Kiosco .com</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ═══ RESUMEN RÁPIDO ═══ -->
-    <div class="grid grid-cols-3 gap-2 no-print">
-      <div class="bg-white rounded-2xl shadow p-3 text-center">
-        <p id="cnt-ok" class="text-2xl font-bold text-wgreen-100">0</p>
-        <p class="text-xs text-wgray-100 mt-0.5">✅ OK</p>
-      </div>
-      <div class="bg-white rounded-2xl shadow p-3 text-center">
-        <p id="cnt-bad" class="text-2xl font-bold text-wred-100">0</p>
-        <p class="text-xs text-wgray-100 mt-0.5">❌ Faltante</p>
-      </div>
-      <div class="bg-white rounded-2xl shadow p-3 text-center">
-        <p id="cnt-wrn" class="text-2xl font-bold text-spark-140">0</p>
-        <p class="text-xs text-wgray-100 mt-0.5">⚠️ Incorrecto</p>
-      </div>
-    </div>
-
-    <!-- ═══ SECTIONS RENDERED HERE ═══ -->
-    <div id="checklist-root" class="space-y-4"></div>
-
-    <!-- ═══ OBSERVACIONES ═══ -->
-    <section class="bg-white rounded-2xl shadow p-4">
-      <h2 class="text-base font-bold text-wblue-100 mb-3 flex items-center gap-2">
-        <span class="text-xl">📝</span> Observaciones generales
-      </h2>
-      <textarea id="f-obs" rows="4" placeholder="Notas adicionales sobre la visita..."
-        class="w-full border border-wgray-50 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-wblue-100 resize-none"
-        aria-label="Observaciones generales"></textarea>
-    </section>
-
-    <!-- ═══ FIRMA ═══ -->
-    <section class="bg-white rounded-2xl shadow p-4">
-      <h2 class="text-base font-bold text-wblue-100 mb-3">✍️ Firma del auditor</h2>
-      <div class="border-b-2 border-wgray-160 h-12 mt-6"></div>
-      <p class="text-xs text-wgray-100 mt-1">Nombre y firma</p>
-    </section>
-
-    <!-- Print + Reset -->
-    <div class="flex gap-3 pb-8 no-print">
-      <button onclick="resetAll()"
-        class="flex-1 py-3 rounded-2xl border-2 border-wgray-50 text-wgray-100 font-semibold text-sm hover:bg-wgray-10 active:bg-wgray-50 transition">
-        🔄 Limpiar
-      </button>
-      <button onclick="window.print()"
-        class="flex-1 py-3 rounded-2xl bg-wblue-100 text-white font-semibold text-sm hover:bg-wblue-110 active:bg-wblue-130 transition shadow">
-        🖨️ Imprimir / PDF
-      </button>
-    </div>
-
-  </main>
+</main>
 
 <script>
-// ─── DATA ──────────────────────────────────────────────────────────────────
+// ── DATA ────────────────────────────────────────────────────────────────────
 const SECTIONS = [
-  {
-    id: 'fachada', phase: 'HOT SALE', phaseColor: '#fff', phaseBg: '#0053e2',
-    title: '🏪 Fachada', sub: '25 Mayo – 2 Junio 2026',
-    items: [
-      { id:'hs1', mat:'Lona Fachada', ubi:'Fachada de la tienda', nota:'En bastidor. Bien tensada, sin arrugas.' },
-    ]
-  },
-  {
-    id: 'accesos', phase: 'HOT SALE', phaseColor: '#fff', phaseBg: '#0053e2',
-    title: '🚪 Accesos', sub: '25 Mayo – 2 Junio 2026',
-    items: [
-      { id:'hs2', mat:'Aéreo Entrada',             ubi:'Accesos de la tienda', nota:'A 3 m de altura, entre pendones de campaña Mundial.' },
-      { id:'hs3', mat:'Torre de Entrada',            ubi:'Accesos de la tienda', nota:'Torre armada y copete Hot Sale colocado en cada acceso de la tienda.' },
-      { id:'hs4', mat:'Backer Grande Ad Match',     ubi:'Accesos de la tienda', nota:'Visible para clientes. En puertas corredizas si las tiene.' },
-    ]
-  },
-  {
-    id: 'action', phase: 'HOT SALE', phaseColor: '#fff', phaseBg: '#0053e2',
-    title: '🛒 Action Alley', sub: '25 Mayo – 2 Junio 2026',
-    items: [
-      { id:'hs5', mat:'Aéreo Pasillo',    ubi:'Action Alley',                  nota:'Frente a línea de cajas, a 3 m. Intercalado con banderas Mundial.' },
-      { id:'hs6', mat:'Laterales M6',     ubi:'Action Alley – Tren de pantallas',nota:'Orden: Genérico / 18 MSI / Compra hoy / Genérico. Mitad del mueble.' },
-      { id:'hs7', mat:'Laterales Grandes',ubi:'Action Alley – Góndolas',        nota:'Uno c/2 cabeceras vacías. MG: 18 MSI-AYUDA-PROMO SKIP. Abarrotes: QR-60 min.' },
-    ]
-  },
-  {
-    id: 'electronica', phase: 'HOT SALE', phaseColor: '#fff', phaseBg: '#0053e2',
-    title: '📱 Electrónica', sub: '25 Mayo – 2 Junio 2026',
-    items: [
-      { id:'hs8',  mat:'Aéreo Electrónica y Telefonía', ubi:'Electrónica y Telefonía',          nota:'A 3 m de altura, visible desde pasillo principal.' },
-      { id:'hs9',  mat:'Dangler Ad Match',               ubi:'Electrónica, Hogar y Línea Blanca', nota:'En artículos >$300 que NO se imantan. Intercalado.' },
-      { id:'hs10', mat:'Imán CE (Catálogo Extendido)',   ubi:'Electrónica, Hogar y Línea Blanca', nota:'En artículos que sí se imantan. Intercalado, sin saturar.' },
-      { id:'hs11', mat:'Fag Tag',                        ubi:'Electrónica',                      nota:'En productos participantes usando micas Fag Tag. Solo 1 versión.' },
-      { id:'hs12', mat:'Dangler Pantalla',               ubi:'Mesas de TVs',                     nota:'Esquina superior derecha. Intercalado con otras señalizaciones.' },
-    ]
-  },
-  {
-    id: 'lb', phase: 'HOT SALE', phaseColor: '#fff', phaseBg: '#0053e2',
-    title: '🍳 Línea Blanca', sub: '25 Mayo – 2 Junio 2026',
-    items: [
-      { id:'hs13', mat:'Maxi-Imanes',                ubi:'Línea Blanca y Electrónica', nota:'Al centro de artículos imanables NO transportables. Esquinas superiores libres.' },
-      { id:'hs14', mat:'Imán Producto de Exhibición',ubi:'Línea Blanca',              nota:'Esquina superior DERECHA en artículos GDM del programa Venta Anticipada.' },
-      { id:'hs15', mat:'Panza',                      ubi:'Línea Blanca',              nota:'Esquina superior IZQUIERDA en productos participantes. Solo 1 versión.' },
-    ]
-  },
-  {
-    id: 'hogar', phase: 'HOT SALE', phaseColor: '#fff', phaseBg: '#0053e2',
-    title: '🏠 Hogar', sub: '25 Mayo – 2 Junio 2026',
-    items: [
-      { id:'hs16', mat:'Aéreo Envío Sin Costo', ubi:'Departamento de Hogar', nota:'A 3 m de altura. Visible desde el pasillo del Action Alley.' },
-    ]
-  },
-  {
-    id: 'ropa', phase: 'HOT SALE', phaseColor: '#fff', phaseBg: '#0053e2',
-    title: '👕 Ropa', sub: '25 Mayo – 2 Junio 2026',
-    items: [
-      { id:'hs17', mat:'Aéreo Ropa – 18 MSI',      ubi:'Ropa – inicio (frente a cajas)',      nota:'A 3 m. Primer aéreo al inicio del departamento.' },
-      { id:'hs18', mat:'Aéreo Ropa – Promo Skip',   ubi:'Ropa – final (lado consumibles)',     nota:'A 3 m. Segundo aéreo al final del departamento.' },
-    ]
-  },
-  {
-    id: 'telefonia', phase: 'HOT SALE', phaseColor: '#fff', phaseBg: '#0053e2',
-    title: '📲 Telefonía', sub: '25 Mayo – 2 Junio 2026',
-    items: [
-      { id:'hs19', mat:'Banderas Telefonía', ubi:'Telefonía', nota:'En productos participantes según guía de mercadeo. Cambian en parte superior.' },
-    ]
-  },
-  {
-    id: 'kiosco', phase: 'HOT SALE', phaseColor: '#fff', phaseBg: '#0053e2',
-    title: '💻 Kiosco', sub: '25 Mayo – 2 Junio 2026',
-    items: [
-      { id:'hs20', mat:'Copete Laptop', ubi:'Kiosco',       nota:'SOLO en pantallas de Kioscos en línea. NO en productos de exhibición.' },
-      { id:'hs21', mat:'Flecha Kiosco', ubi:'Isla de .com', nota:'A 3 m sobre módulo Walmart.com.', cond:'kiosco' },
-    ]
-  },
-  {
-    id: 'baterias', phase: 'HOT SALE', phaseColor: '#fff', phaseBg: '#0053e2',
-    title: '🔋 Baterías y Llantas', sub: '25 Mayo – 2 Junio 2026',
-    items: [
-      { id:'hs22', mat:'Backer Chico – Baterías', ubi:'Exhibición de Baterías y Llantas', nota:'Instalado con cinta doble cara por la parte posterior. Sin tapar precios.' },
-    ]
-  },
-  {
-    id: 'senalizacion', phase: 'HOT SALE', phaseColor: '#fff', phaseBg: '#0053e2',
-    title: '🏷️ Señalización de Precios', sub: '25 Mayo – 2 Junio 2026',
-    items: [
-      { id:'hs23', mat:'Insertos Chicos',         ubi:'Toda la tienda',  nota:'En porta precios pequeños. Sin rotulado manual.',              cond:'actualizada',    tag:'Tiendas Actualizadas' },
-      { id:'hs24', mat:'Insertos Grandes',         ubi:'Toda la tienda',  nota:'En porta precios grandes. Sin rotulado manual.',              cond:'actualizada',    tag:'Tiendas Actualizadas' },
-      { id:'hs25', mat:'Insertos Chicos',          ubi:'Toda la tienda',  nota:'En porta precios pequeños. Distinguir de tiendas actualizadas.', cond:'no-actualizada', tag:'Tiendas NO Actualizadas' },
-      { id:'hs26', mat:'Backers Chicos',           ubi:'Action Alley',    nota:'Precios >5 cifras en porta precios chicos. Sin rotulado manual.', cond:'no-actualizada', tag:'Tiendas NO Actualizadas' },
-      { id:'hs27', mat:'Backers Grandes',          ubi:'Action Alley',    nota:'Precios >5 cifras en cabeceras o islas. Info completa con plantilla.', cond:'no-actualizada', tag:'Tiendas NO Actualizadas' },
-      { id:'hs28', mat:'Backers Grandes (Agotados)',ubi:'Action Alley',   nota:'Para señalizar inexistencias o artículos agotados.',           cond:'no-actualizada', tag:'Tiendas NO Actualizadas' },
-    ]
-  },
-  {
-    id: 'ceb', phase: 'CEB', phaseColor: '#fff', phaseBg: '#333',
-    title: '📡 Centro Experiencia BAIT', sub: 'Solo tiendas en listado',
-    items: [
-      { id:'ceb1', mat:'Standee con Pata – Telefonía', ubi:'Centro de Experiencia BAIT', nota:'En accesos del CEB. Sin bloquear paso de clientes ni carritos.', cond:'ceb' },
-    ]
-  },
+  { id:'fachada', title:'🏪 Fachada', items:[
+    { id:'hs1', mat:'Lona Fachada', ubi:'Fachada de la tienda', nota:'En bastidor. Bien tensada, sin arrugas.' },
+  ]},
+  { id:'accesos', title:'🚪 Accesos', items:[
+    { id:'hs2', mat:'Aéreo Entrada',         ubi:'Accesos de la tienda', nota:'A 3 m de altura, entre pendones de campaña Mundial.' },
+    { id:'hs3', mat:'Torre de Entrada',       ubi:'Accesos de la tienda', nota:'Torre armada y copete Hot Sale colocado en cada acceso.' },
+    { id:'hs4', mat:'Backer Grande Ad Match', ubi:'Accesos de la tienda', nota:'Visible para clientes. En puertas corredizas si las tiene.' },
+  ]},
+  { id:'action', title:'🛒 Action Alley', items:[
+    { id:'hs5', mat:'Aéreo Pasillo',      ubi:'Action Alley',                   nota:'Frente a línea de cajas, a 3 m. Intercalado con banderas Mundial.' },
+    { id:'hs6', mat:'Laterales M6',       ubi:'Action Alley – Tren de pantallas', nota:'Orden: Genérico / 18 MSI / Compra hoy / Genérico. Mitad del mueble.' },
+    { id:'hs7', mat:'Laterales Grandes',  ubi:'Action Alley – Góndolas',         nota:'1 c/2 cabeceras vacías. MG: 18 MSI–AYUDA–PROMO SKIP. Abarrotes: QR-60 min.' },
+  ]},
+  { id:'elec', title:'📱 Electrónica', items:[
+    { id:'hs8',  mat:'Aéreo Electrónica y Telefonía', ubi:'Electrónica y Telefonía',          nota:'A 3 m. Visible desde pasillo principal.' },
+    { id:'hs9',  mat:'Dangler Ad Match',               ubi:'Electrónica, Hogar y Línea Blanca', nota:'En artículos >$300 que NO se imantan. Sin saturar.' },
+    { id:'hs10', mat:'Imán CE (Catálogo Extendido)',   ubi:'Electrónica, Hogar y Línea Blanca', nota:'En artículos que sí se imantan. Sin saturar.' },
+    { id:'hs11', mat:'Fag Tag',                        ubi:'Electrónica',                      nota:'En productos participantes con micas Fag Tag. Solo 1 versión.' },
+    { id:'hs12', mat:'Dangler Pantalla',               ubi:'Mesas de TVs',                     nota:'Esquina superior derecha. Intercalado con otras señalizaciones.' },
+  ]},
+  { id:'lb', title:'🍳 Línea Blanca', items:[
+    { id:'hs13', mat:'Maxi-Imanes',                ubi:'Línea Blanca y Electrónica', nota:'Al centro de artículos imanables NO transportables. Esquinas superiores libres.' },
+    { id:'hs14', mat:'Imán Producto de Exhibición',ubi:'Línea Blanca',              nota:'Esquina superior DERECHA. Artículos GDM del programa Venta Anticipada.' },
+    { id:'hs15', mat:'Panza',                      ubi:'Línea Blanca',              nota:'Esquina superior IZQUIERDA en productos participantes. Solo 1 versión.' },
+  ]},
+  { id:'hogar', title:'🏠 Hogar', items:[
+    { id:'hs16', mat:'Aéreo Envío Sin Costo', ubi:'Departamento de Hogar', nota:'A 3 m. Visible desde el pasillo del Action Alley.' },
+  ]},
+  { id:'ropa', title:'👕 Ropa', items:[
+    { id:'hs17', mat:'Aéreo Ropa – 18 MSI',    ubi:'Ropa – inicio (frente a cajas)',  nota:'A 3 m. Primer aéreo al inicio del departamento.' },
+    { id:'hs18', mat:'Aéreo Ropa – Promo Skip', ubi:'Ropa – final (lado consumibles)', nota:'A 3 m. Segundo aéreo al final del departamento.' },
+  ]},
+  { id:'tel', title:'📲 Telefonía', items:[
+    { id:'hs19', mat:'Banderas Telefonía', ubi:'Telefonía', nota:'En productos participantes según guía de mercadeo. Cambian en parte superior.' },
+  ]},
+  { id:'kiosco', title:'💻 Kiosco', items:[
+    { id:'hs20', mat:'Copete Laptop',            ubi:'Kiosco',       nota:'SOLO en pantallas de Kioscos en línea. NO en productos de exhibición.' },
+    { id:'hs21', mat:'Flecha Kiosco (si aplica)',ubi:'Isla de .com', nota:'A 3 m sobre módulo Walmart.com. Solo 27 tiendas.', cond:'kiosco' },
+  ]},
+  { id:'baterias', title:'🔋 Baterías y Llantas', items:[
+    { id:'hs22', mat:'Backer Chico – Baterías', ubi:'Exhibición Baterías y Llantas', nota:'Con cinta doble cara por la parte posterior. Sin tapar precios.' },
+  ]},
+  { id:'precios-nueva', title:'🏷️ Señalización de Precios', items:[
+    { id:'hs23', mat:'Insertos Chicos', ubi:'Toda la tienda', nota:'En porta precios pequeños. Sin rotulado manual.', cond:'nueva' },
+    { id:'hs24', mat:'Insertos Grandes',ubi:'Toda la tienda', nota:'En porta precios grandes. Sin rotulado manual.',  cond:'nueva' },
+    { id:'hs25', mat:'Insertos Chicos', ubi:'Toda la tienda', nota:'En porta precios pequeños. Distinguir de Imagen Nueva.', cond:'vieja' },
+    { id:'hs26', mat:'Backers Chicos',  ubi:'Action Alley',   nota:'Precios >5 cifras en porta precios chicos. Sin rotulado manual.', cond:'vieja' },
+    { id:'hs27', mat:'Backers Grandes', ubi:'Action Alley',   nota:'Precios >5 cifras en cabeceras o islas. Con plantilla completa.', cond:'vieja' },
+    { id:'hs28', mat:'Backers Grandes (Agotados)', ubi:'Action Alley', nota:'Para señalizar inexistencias o artículos agotados.', cond:'vieja' },
+  ]},
 ];
 
-// ─── STATE ─────────────────────────────────────────────────────────────────
-const state   = {};   // { itemId: 'ok'|'bad'|'wrn'|null }
-let tipoActual = 'actualizada';
-const extrasActivos = new Set();
+// ── STATE ────────────────────────────────────────────────────────────────────
+const itemState   = {};   // { id: 'ok'|'bad'|'wrn'|null }
+let tipoActual    = 'nueva';
+const extras      = new Set();
+let saveTimer     = null;
 
-// ─── RENDER ────────────────────────────────────────────────────────────────
+// ── RENDER ───────────────────────────────────────────────────────────────────
 function renderAll() {
   const root = document.getElementById('checklist-root');
   root.innerHTML = '';
-  SECTIONS.forEach(sec => root.appendChild(buildSection(sec)));
+  SECTIONS.forEach(sec => {
+    sec.items.forEach(item => itemState[item.id] = null);
+    root.appendChild(buildSection(sec));
+  });
   applyFilters();
   updateSummary();
 }
 
 function buildSection(sec) {
   const wrap = document.createElement('section');
-  wrap.className = 'bg-white rounded-2xl shadow overflow-hidden section-block';
+  wrap.className = 'bg-white rounded-2xl shadow overflow-hidden';
   wrap.dataset.section = sec.id;
-
-  const hdr = document.createElement('div');
-  hdr.className = 'sec-header px-4 py-3 flex items-center gap-2';
-  hdr.style.cssText = `background:${sec.phaseBg};color:${sec.phaseColor}`;
-  hdr.innerHTML = `
-    <div class="flex-1 min-w-0">
-      <p class="font-bold text-sm leading-tight">${sec.title}</p>
-      <p class="text-xs opacity-80">${sec.sub}</p>
+  wrap.innerHTML = `
+    <div class="sec-hdr px-4 py-3" style="background:#0053e2;color:#fff">
+      <p class="font-bold text-sm">${sec.title}</p>
+      <p class="text-xs opacity-75">HOT SALE  |  25 Mayo – 2 Junio 2026</p>
     </div>
-    <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-white/20">${sec.phase}</span>`;
-  wrap.appendChild(hdr);
-
-  const list = document.createElement('div');
-  list.className = 'divide-y divide-wgray-10';
+    <div class="divide-y divide-wgray-10" id="sec-${sec.id}"></div>`;
   sec.items.forEach(item => {
-    state[item.id] = null;
-    list.appendChild(buildItem(item));
+    wrap.querySelector(`#sec-${sec.id}`).appendChild(buildItem(item));
   });
-  wrap.appendChild(list);
   return wrap;
 }
 
 function buildItem(item) {
-  const div = document.createElement('div');
-  div.className = 'item-card px-4 py-3 cond-item';
-  div.dataset.itemId = item.id;
-  if (item.cond) div.dataset.cond = item.cond;
-
-  const tagHtml = item.tag
-    ? `<span class="inline-block text-xs px-1.5 py-0.5 rounded bg-wgray-10 text-wgray-100 mb-1">${item.tag}</span><br>`
+  const d = document.createElement('div');
+  d.className = 'item-card px-4 py-3';
+  d.dataset.itemId = item.id;
+  if (item.cond) d.dataset.cond = item.cond;
+  const condTag = item.cond
+    ? `<span class="text-xs px-1.5 py-0.5 rounded bg-wgray-10 text-wgray-100 mr-1">
+        ${item.cond === 'nueva' ? 'Imagen Nueva' : item.cond === 'vieja' ? 'Imagen Vieja' : item.cond}
+       </span>`
     : '';
-
-  div.innerHTML = `
+  d.innerHTML = `
     <div class="mb-2">
-      ${tagHtml}
+      ${condTag}
       <p class="font-semibold text-sm leading-snug">${item.mat}</p>
       <p class="text-xs text-wgray-100 mt-0.5">📍 ${item.ubi}</p>
       <p class="text-xs text-spark-140 mt-0.5 italic">💡 ${item.nota}</p>
     </div>
-    <div class="flex gap-2" role="group" aria-label="Estatus: ${item.mat}">
-      <button class="status-btn btn-ok flex-1 border-2 border-wgreen-100 text-wgreen-100 rounded-xl py-2.5 text-xs font-bold active:scale-95 transition"
-        data-id="${item.id}" data-val="ok" onclick="setStatus(this,'${item.id}','ok')" aria-pressed="false">✅ OK</button>
-      <button class="status-btn btn-bad flex-1 border-2 border-wred-100 text-wred-100 rounded-xl py-2.5 text-xs font-bold active:scale-95 transition"
-        data-id="${item.id}" data-val="bad" onclick="setStatus(this,'${item.id}','bad')" aria-pressed="false">❌ Falta</button>
-      <button class="status-btn btn-wrn flex-1 border-2 border-spark-100 text-spark-140 rounded-xl py-2.5 text-xs font-bold active:scale-95 transition"
-        data-id="${item.id}" data-val="wrn" onclick="setStatus(this,'${item.id}','wrn')" aria-pressed="false">⚠️ Inc.</button>
+    <div class="flex gap-1.5 mb-2" role="group" aria-label="Estatus: ${item.mat}">
+      <button class="status-btn btn-ok flex-1 border-2 border-wgreen-100 text-wgreen-100 rounded-xl py-2.5 text-xs font-bold transition active:scale-95"
+        onclick="setStatus(this,'${item.id}','ok')" aria-pressed="false">✅ OK</button>
+      <button class="status-btn btn-bad flex-1 border-2 border-wred-100 text-wred-100 rounded-xl py-2.5 text-xs font-bold transition active:scale-95"
+        onclick="setStatus(this,'${item.id}','bad')" aria-pressed="false">❌ Faltante</button>
+      <button class="status-btn btn-wrn flex-1 border-2 border-spark-100 text-spark-140 rounded-xl py-2.5 text-xs font-bold transition active:scale-95"
+        onclick="setStatus(this,'${item.id}','wrn')" aria-pressed="false">⚠️ Incorrecto</button>
     </div>
-    <textarea rows="1" placeholder="Comentarios (opcional)…"
-      class="mt-2 w-full text-xs border border-wgray-50 rounded-xl px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-wblue-100 resize-none text-wgray-100"
-      aria-label="Comentarios para ${item.mat}"></textarea>`;
-  return div;
+    <textarea rows="1" placeholder="Comentarios…"
+      class="w-full text-xs border border-wgray-50 rounded-xl px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-wblue-100 resize-none text-wgray-100"
+      data-cmt="${item.id}" oninput="onFieldChange()" aria-label="Comentarios ${item.mat}"></textarea>`;
+  return d;
 }
 
-// ─── INTERACTIONS ───────────────────────────────────────────────────────────
+// ── INTERACTIONS ─────────────────────────────────────────────────────────────
 function setStatus(btn, id, val) {
-  if (state[id] === val) { state[id] = null; val = null; }
-  else { state[id] = val; }
-
+  if (itemState[id] === val) { itemState[id] = null; val = null; }
+  else { itemState[id] = val; }
   btn.closest('[role="group"]').querySelectorAll('button').forEach(b => {
-    b.classList.remove('active');
-    b.setAttribute('aria-pressed', 'false');
+    b.classList.remove('active'); b.setAttribute('aria-pressed','false');
   });
-  if (val) { btn.classList.add('active'); btn.setAttribute('aria-pressed', 'true'); }
+  if (val) { btn.classList.add('active'); btn.setAttribute('aria-pressed','true'); }
   updateSummary();
+  scheduleSave();
 }
 
 function setTipo(btn) {
   tipoActual = btn.dataset.tipo;
   document.querySelectorAll('.tipo-btn').forEach(b => {
-    const active = b === btn;
-    b.classList.toggle('active', active);
-    b.classList.toggle('bg-blue-50', active);
-    b.classList.toggle('border-wblue-100', active);
-    b.classList.toggle('text-wblue-100', active);
-    b.classList.toggle('border-wgray-50', !active);
-    b.classList.toggle('text-wgray-100', !active);
+    const on = b === btn;
+    b.classList.toggle('active', on);
+    b.classList.toggle('bg-blue-50', on);
+    b.classList.toggle('border-wblue-100', on);
+    b.classList.toggle('text-wblue-100', on);
+    b.classList.toggle('border-wgray-50', !on);
+    b.classList.toggle('text-wgray-100', !on);
   });
-  applyFilters();
-  updateSummary();
+  applyFilters(); updateSummary(); scheduleSave();
 }
 
 function toggleExtra(btn) {
-  const key = btn.dataset.extra;
-  if (extrasActivos.has(key)) {
-    extrasActivos.delete(key);
-    btn.classList.remove('bg-blue-50','border-wblue-100','text-wblue-100');
-    btn.classList.add('border-wgray-50','text-wgray-100');
-  } else {
-    extrasActivos.add(key);
-    btn.classList.add('bg-blue-50','border-wblue-100','text-wblue-100');
-    btn.classList.remove('border-wgray-50','text-wgray-100');
-  }
-  applyFilters();
-  updateSummary();
+  const k = btn.dataset.extra;
+  extrasActivos.has(k) ? extras.delete(k) : extras.add(k);
+  // alias
+  extrasActivos = extras;
+  const on = extras.has(k);
+  btn.classList.toggle('bg-blue-50', on);
+  btn.classList.toggle('border-wblue-100', on);
+  btn.classList.toggle('text-wblue-100', on);
+  btn.classList.toggle('border-wgray-50', !on);
+  btn.classList.toggle('text-wgray-100', !on);
+  applyFilters(); updateSummary(); scheduleSave();
 }
 
+let extrasActivos = extras;
+
 function applyFilters() {
-  document.querySelectorAll('.cond-item[data-cond]').forEach(el => {
-    const cond = el.dataset.cond;
-    let visible = false;
-    if (cond === tipoActual)          visible = true;
-    if (extrasActivos.has(cond))      visible = true;
-    el.classList.toggle('hidden', !visible);
+  document.querySelectorAll('[data-item-id][data-cond]').forEach(el => {
+    const c = el.dataset.cond;
+    const vis = c === tipoActual || extras.has(c);
+    el.classList.toggle('hidden', !vis);
   });
 }
 
-function visibleItemIds() {
-  return [...document.querySelectorAll('.cond-item')]
+function visibleIds() {
+  return [...document.querySelectorAll('[data-item-id]')]
     .filter(el => !el.classList.contains('hidden'))
     .map(el => el.dataset.itemId);
 }
 
 function updateSummary() {
-  const ids = visibleItemIds();
+  const ids = visibleIds();
   let ok = 0, bad = 0, wrn = 0;
-  ids.forEach(id => {
-    if (state[id] === 'ok')  ok++;
-    if (state[id] === 'bad') bad++;
-    if (state[id] === 'wrn') wrn++;
-  });
-  const answered = ok + bad + wrn;
-  const total    = ids.length;
-  const pct      = total ? Math.round((answered / total) * 100) : 0;
-
+  ids.forEach(id => { if(itemState[id]==='ok') ok++; else if(itemState[id]==='bad') bad++; else if(itemState[id]==='wrn') wrn++; });
+  const done = ok+bad+wrn, total = ids.length, pct = total ? Math.round(done/total*100) : 0;
   document.getElementById('cnt-ok').textContent  = ok;
   document.getElementById('cnt-bad').textContent = bad;
   document.getElementById('cnt-wrn').textContent = wrn;
-  document.getElementById('bar-pct').textContent = `${answered}/${total}`;
-  document.getElementById('bar-fill').style.width = pct + '%';
-}
-
-function updateBarLabel() {
+  document.getElementById('bar-pct').textContent = `${done}/${total}`;
+  document.getElementById('bar-fill').style.width = pct+'%';
   const num    = document.getElementById('f-num').value;
   const nombre = document.getElementById('f-nombre').value;
-  const label  = [num && `#${num}`, nombre].filter(Boolean).join(' – ') || 'Hot Sale 2026 — Scouting';
-  document.getElementById('bar-store').textContent = label;
+  document.getElementById('bar-label').textContent =
+    [num && `#${num}`, nombre].filter(Boolean).join(' – ') || 'Hot Sale 2026';
 }
 
-function resetAll() {
-  if (!confirm('¿Limpiar todo el formulario?')) return;
-  document.querySelectorAll('input[type="text"],input[type="number"],textarea').forEach(el => el.value = '');
-  document.getElementById('f-fecha').valueAsDate = new Date();
-  document.querySelectorAll('.status-btn').forEach(b => {
-    b.classList.remove('active');
-    b.setAttribute('aria-pressed','false');
+function onFieldChange() { updateSummary(); scheduleSave(); }
+
+// ── PERSISTENCIA (localStorage) ──────────────────────────────────────────────
+const LS_KEY = 'hs2026';
+
+function storeKey(num) { return `${LS_KEY}_${num || 'draft'}`; }
+
+function getSnapshot() {
+  const cmts = {};
+  document.querySelectorAll('[data-cmt]').forEach(t => { cmts[t.dataset.cmt] = t.value; });
+  return {
+    num:    document.getElementById('f-num').value,
+    nombre: document.getElementById('f-nombre').value,
+    auditor:document.getElementById('f-auditor').value,
+    fecha:  document.getElementById('f-fecha').value,
+    obs:    document.getElementById('f-obs').value,
+    tipo:   tipoActual,
+    extras: [...extras],
+    items:  { ...itemState },
+    cmts,
+    saved:  new Date().toISOString(),
+  };
+}
+
+function applySnapshot(snap) {
+  document.getElementById('f-num').value     = snap.num     || '';
+  document.getElementById('f-nombre').value  = snap.nombre  || '';
+  document.getElementById('f-auditor').value = snap.auditor || '';
+  document.getElementById('f-fecha').value   = snap.fecha   || '';
+  document.getElementById('f-obs').value     = snap.obs     || '';
+
+  // Tipo
+  const tipoBtn = document.querySelector(`.tipo-btn[data-tipo="${snap.tipo || 'nueva'}"]`);
+  if (tipoBtn) setTipo(tipoBtn);
+
+  // Extras
+  extras.clear();
+  (snap.extras || []).forEach(k => {
+    extras.add(k);
+    const b = document.querySelector(`.extra-btn[data-extra="${k}"]`);
+    if (b) { b.classList.add('bg-blue-50','border-wblue-100','text-wblue-100'); b.classList.remove('border-wgray-50','text-wgray-100'); }
   });
-  Object.keys(state).forEach(k => state[k] = null);
-  updateBarLabel();
-  updateSummary();
+  extrasActivos = extras;
+
+  // Items
+  Object.keys(itemState).forEach(id => { itemState[id] = snap.items?.[id] || null; });
+  document.querySelectorAll('.status-btn').forEach(b => {
+    b.classList.remove('active'); b.setAttribute('aria-pressed','false');
+  });
+  Object.entries(itemState).forEach(([id, val]) => {
+    if (!val) return;
+    const btn = document.querySelector(`.btn-${val}[onclick*="'${id}'"]`);
+    if (btn) { btn.classList.add('active'); btn.setAttribute('aria-pressed','true'); }
+  });
+
+  // Comentarios
+  document.querySelectorAll('[data-cmt]').forEach(t => { t.value = snap.cmts?.[t.dataset.cmt] || ''; });
+
+  applyFilters(); updateSummary();
 }
 
-// ─── INIT ───────────────────────────────────────────────────────────────────
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    const snap = getSnapshot();
+    localStorage.setItem(storeKey(snap.num), JSON.stringify(snap));
+    flashSaved();
+  }, 600);
+}
+
+function flashSaved() {
+  const el = document.getElementById('saved-indicator');
+  el.classList.remove('hidden');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.add('hidden'), 2000);
+}
+
+function loadSavedStores() {
+  const stores = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (!k.startsWith(LS_KEY+'_')) continue;
+    try { stores.push(JSON.parse(localStorage.getItem(k))); } catch {}
+  }
+  return stores.sort((a,b) => (b.saved||'').localeCompare(a.saved||''));
+}
+
+function toggleStoresPanel() {
+  const panel = document.getElementById('stores-panel');
+  const hidden = panel.classList.contains('hidden');
+  if (hidden) { renderStoresList(); panel.classList.remove('hidden'); }
+  else { panel.classList.add('hidden'); }
+}
+
+function closeStoresPanel() { document.getElementById('stores-panel').classList.add('hidden'); }
+
+function renderStoresList() {
+  const list = document.getElementById('stores-list');
+  const stores = loadSavedStores();
+  if (!stores.length) { list.innerHTML = '<p class="text-xs text-wgray-100 text-center py-2">No hay tiendas guardadas todavía.</p>'; return; }
+  list.innerHTML = stores.map(s => {
+    const label = [s.num && `#${s.num}`, s.nombre].filter(Boolean).join(' – ') || 'Borrador';
+    const fecha = s.saved ? new Date(s.saved).toLocaleDateString('es-MX',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}) : '';
+    const ids = Object.values(s.items||{});
+    const done = ids.filter(v=>v).length, total = Object.keys(s.items||{}).length;
+    return `<div class="saved-card flex items-center gap-2 px-3 py-2 rounded-xl cursor-pointer border border-wgray-10 transition"
+              onclick="loadStore('${storeKey(s.num)}')">
+      <div class="flex-1 min-w-0">
+        <p class="text-sm font-semibold truncate">${label}</p>
+        <p class="text-xs text-wgray-100">${fecha} · ${done}/${total} revisados</p>
+      </div>
+      <button class="text-xs text-wred-100 px-2 py-1 rounded hover:bg-red-50"
+        onclick="event.stopPropagation();deleteStore('${storeKey(s.num)}')">🗑</button>
+    </div>`;
+  }).join('');
+}
+
+function loadStore(key) {
+  const snap = JSON.parse(localStorage.getItem(key) || 'null');
+  if (!snap) return;
+  applySnapshot(snap);
+  closeStoresPanel();
+}
+
+function deleteStore(key) {
+  if (!confirm('¿Eliminar esta tienda guardada?')) return;
+  localStorage.removeItem(key);
+  renderStoresList();
+}
+
+function newStore() {
+  scheduleSave(); // guarda la actual primero
+  setTimeout(() => {
+    Object.keys(itemState).forEach(k => itemState[k] = null);
+    document.querySelectorAll('input[type=text],input[type=number],[data-cmt]').forEach(el => el.value='');
+    document.getElementById('f-fecha').valueAsDate = new Date();
+    document.getElementById('f-obs').value = '';
+    document.querySelectorAll('.status-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed','false'); });
+    const defTipo = document.querySelector('.tipo-btn[data-tipo="nueva"]');
+    if (defTipo) setTipo(defTipo);
+    extras.clear();
+    document.querySelectorAll('.extra-btn').forEach(b => {
+      b.classList.remove('bg-blue-50','border-wblue-100','text-wblue-100');
+      b.classList.add('border-wgray-50','text-wgray-100');
+    });
+    applyFilters(); updateSummary();
+    closeStoresPanel();
+    document.getElementById('f-num').focus();
+  }, 700);
+}
+
+function printPDF() {
+  scheduleSave();
+  setTimeout(() => window.print(), 700);
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
 renderAll();
 document.getElementById('f-fecha').valueAsDate = new Date();
+
+// Restaura último borrador si existe
+const draft = localStorage.getItem(storeKey('draft')) || localStorage.getItem(storeKey(''));
+if (draft) { try { applySnapshot(JSON.parse(draft)); } catch {} }
 </script>
 </body>
 </html>
