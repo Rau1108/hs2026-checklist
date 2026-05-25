@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Checklist de Instalación — Walmart Tiendas</title>
+  <title>Scouting Hot Sale 2026 — Checklist</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
-            wblue:  { 100: '#0053e2', 110: '#004acc', 130: '#0037a0' },
+            wblue:  { 100: '#0053e2', 110: '#004acc', 130: '#003eb3' },
             spark:  { 10: '#fff8e7', 100: '#ffc220', 140: '#995213' },
             wred:   { 100: '#ea1100' },
             wgreen: { 100: '#2a8703' },
@@ -21,357 +21,435 @@
     }
   </script>
   <style>
-    /* ── Print styles ── */
     @media print {
       .no-print { display: none !important; }
-      .print-break { page-break-before: always; }
-      body { font-size: 11pt; background: white !important; }
-      .shadow-md { box-shadow: none !important; }
-      textarea { border: 1px solid #c9c9c9 !important; resize: none !important; min-height: 32px; }
-      .status-btn { border-width: 1px !important; font-size: 9pt; padding: 2px 6px !important; }
-      header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .section-card { border: 1px solid #c9c9c9; margin-bottom: 12px; }
+      body { font-size: 10pt; }
+      .section-block { page-break-inside: avoid; }
+      .item-card { border: 1px solid #c9c9c9; margin-bottom: 6px; }
+      .status-btn { border: 1px solid currentColor !important; font-size: 8pt; padding: 2px 5px !important; }
+      .status-btn.active { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      header { -webkit-print-color-adjust: exact; print-color-adjust: exact; background:#0053e2 !important; }
+      .sec-header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
+    .btn-ok.active  { background:#2a8703; color:#fff; border-color:#2a8703; }
+    .btn-bad.active { background:#ea1100; color:#fff; border-color:#ea1100; }
+    .btn-wrn.active { background:#ffc220; color:#995213; border-color:#ffc220; }
 
-    /* ── Status button active states ── */
-    .btn-ok.active      { background-color: #2a8703; color: #fff; border-color: #2a8703; }
-    .btn-bad.active     { background-color: #ea1100; color: #fff; border-color: #ea1100; }
-    .btn-warn.active    { background-color: #ffc220; color: #995213; border-color: #ffc220; }
+    .item-card { transition: background .1s; }
+    .item-card:focus-within { background:#f5f5f5; }
 
-    .checklist-row { transition: background .15s ease; }
-    .checklist-row:focus-within { background-color: #f5f5f5; }
+    /* Smooth hide/show for conditional items */
+    .cond-item { transition: opacity .2s; }
+    .cond-item.hidden { display: none; }
   </style>
 </head>
-<body class="bg-wgray-10 text-wgray-160 min-h-screen font-sans">
+<body class="bg-wgray-10 text-wgray-160 font-sans">
 
-  <!-- ══ HEADER ══ -->
-  <header class="bg-wblue-100 text-white py-4 px-6 flex items-center gap-4 no-print">
-    <svg class="h-8 w-auto" viewBox="0 0 120 40" fill="none" aria-hidden="true">
-      <text x="0" y="30" font-size="28" font-weight="bold" fill="#ffc220" font-family="sans-serif">Walmart</text>
-    </svg>
-    <div class="ml-2">
-      <h1 class="text-xl font-bold leading-tight">Checklist de Instalación en Tienda</h1>
-      <p class="text-sm text-blue-200">Señalética &amp; Materiales de Comunicación</p>
+  <!-- ═══ STICKY PROGRESS BAR ═══ -->
+  <div id="sticky-bar" class="sticky top-0 z-50 bg-wblue-100 text-white px-4 py-2 flex items-center gap-3 shadow-lg no-print">
+    <span class="text-sm font-bold flex-1 truncate" id="bar-store">Hot Sale 2026 — Scouting</span>
+    <span class="text-xs bg-white/20 rounded-full px-2 py-0.5" id="bar-pct">0 / 0</span>
+    <div class="w-24 bg-white/30 rounded-full h-2">
+      <div id="bar-fill" class="bg-spark-100 h-2 rounded-full transition-all" style="width:0%"></div>
     </div>
-    <div class="ml-auto flex gap-3 items-center">
-      <button onclick="resetForm()"
-        class="text-sm px-4 py-2 rounded border border-white/40 hover:bg-wblue-110 transition"
-        aria-label="Limpiar formulario">
-        🔄 Limpiar
-      </button>
-      <button onclick="window.print()"
-        class="text-sm px-4 py-2 rounded bg-spark-100 text-spark-140 font-semibold hover:bg-yellow-400 transition"
-        aria-label="Imprimir o guardar como PDF">
-        🖨️ Imprimir / PDF
-      </button>
-    </div>
-  </header>
-
-  <!-- Print-only header -->
-  <div class="hidden print:block bg-wblue-100 text-white p-4 mb-4" style="background:#0053e2;color:white;padding:16px;margin-bottom:16px;">
-    <h1 style="font-size:18pt;font-weight:bold;margin:0;">Walmart — Checklist de Instalación en Tienda</h1>
-    <p style="font-size:10pt;margin:4px 0 0;">Señalética &amp; Materiales de Comunicación</p>
   </div>
 
-  <main class="max-w-4xl mx-auto px-4 py-6 space-y-6" id="form-root">
+  <!-- ═══ HEADER (print only) ═══ -->
+  <div class="hidden print:block bg-wblue-100 text-white p-4" style="background:#0053e2;color:#fff;padding:14px;">
+    <p style="font-size:16pt;font-weight:bold;margin:0;">🛒 Scouting Hot Sale 2026 — Checklist de Materiales</p>
+    <p style="font-size:9pt;margin:4px 0 0;">Walmart Supercenter | Señalética y Materiales de Comunicación</p>
+  </div>
 
-    <!-- ══ DATOS GENERALES ══ -->
-    <section class="section-card bg-white rounded-xl shadow-md p-6" aria-labelledby="sec-info">
-      <h2 id="sec-info" class="text-lg font-bold text-wblue-100 mb-4 border-b border-wgray-50 pb-2">
-        📋 Datos Generales
+  <main class="max-w-2xl mx-auto px-3 py-4 space-y-4">
+
+    <!-- ═══ DATOS GENERALES ═══ -->
+    <section class="bg-white rounded-2xl shadow p-4">
+      <h2 class="text-base font-bold text-wblue-100 mb-3 flex items-center gap-2">
+        <span class="text-xl">📋</span> Datos de la visita
       </h2>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="grid grid-cols-2 gap-3">
         <div>
-          <label class="block text-sm font-medium mb-1" for="tienda-num">Número de tienda</label>
-          <input id="tienda-num" type="text" placeholder="Ej. 2145"
-            class="w-full border border-wgray-50 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-wblue-100"
-            aria-required="true" />
+          <label class="block text-xs font-semibold text-wgray-100 mb-1" for="f-num"># Tienda</label>
+          <input id="f-num" type="number" inputmode="numeric" placeholder="2145"
+            class="w-full border border-wgray-50 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-wblue-100"
+            oninput="updateBarLabel()" />
         </div>
         <div>
-          <label class="block text-sm font-medium mb-1" for="tienda-nombre">Nombre / ubicación</label>
-          <input id="tienda-nombre" type="text" placeholder="Ej. Walmart Lomas Toreo"
-            class="w-full border border-wgray-50 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-wblue-100" />
+          <label class="block text-xs font-semibold text-wgray-100 mb-1" for="f-nombre">Nombre / Ciudad</label>
+          <input id="f-nombre" type="text" placeholder="Lomas Toreo"
+            class="w-full border border-wgray-50 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-wblue-100"
+            oninput="updateBarLabel()" />
         </div>
         <div>
-          <label class="block text-sm font-medium mb-1" for="auditor">Nombre del auditor</label>
-          <input id="auditor" type="text" placeholder="Nombre completo"
-            class="w-full border border-wgray-50 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-wblue-100"
-            aria-required="true" />
+          <label class="block text-xs font-semibold text-wgray-100 mb-1" for="f-auditor">Auditor</label>
+          <input id="f-auditor" type="text" placeholder="Nombre completo"
+            class="w-full border border-wgray-50 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-wblue-100" />
         </div>
         <div>
-          <label class="block text-sm font-medium mb-1" for="fecha">Fecha de visita</label>
-          <input id="fecha" type="date"
-            class="w-full border border-wgray-50 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-wblue-100"
-            aria-required="true" />
+          <label class="block text-xs font-semibold text-wgray-100 mb-1" for="f-fecha">Fecha</label>
+          <input id="f-fecha" type="date"
+            class="w-full border border-wgray-50 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-wblue-100" />
         </div>
-        <div class="sm:col-span-2">
-          <label class="block text-sm font-medium mb-1" for="contacto">Contacto en tienda (nombre y puesto)</label>
-          <input id="contacto" type="text" placeholder="Ej. Juan Pérez — Gerente de piso"
-            class="w-full border border-wgray-50 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-wblue-100" />
+      </div>
+
+      <!-- Tipo de tienda -->
+      <div class="mt-4 pt-3 border-t border-wgray-10">
+        <p class="text-xs font-semibold text-wgray-100 mb-2">Tipo de tienda</p>
+        <div class="flex flex-wrap gap-2">
+          <button class="tipo-btn active px-3 py-1.5 rounded-full text-xs font-semibold border-2 border-wblue-100 text-wblue-100 bg-blue-50"
+            data-tipo="actualizada" onclick="setTipo(this)">Actualizada</button>
+          <button class="tipo-btn px-3 py-1.5 rounded-full text-xs font-semibold border-2 border-wgray-50 text-wgray-100"
+            data-tipo="no-actualizada" onclick="setTipo(this)">No Actualizada</button>
+        </div>
+        <p class="text-xs font-semibold text-wgray-100 mt-3 mb-2">Extras</p>
+        <div class="flex flex-wrap gap-2">
+          <button class="extra-btn px-3 py-1.5 rounded-full text-xs font-semibold border-2 border-wgray-50 text-wgray-100"
+            data-extra="ceb" onclick="toggleExtra(this)">Centro Experiencia BAIT</button>
+          <button class="extra-btn px-3 py-1.5 rounded-full text-xs font-semibold border-2 border-wgray-50 text-wgray-100"
+            data-extra="kiosco" onclick="toggleExtra(this)">Isla / Kiosco .com</button>
         </div>
       </div>
     </section>
 
-    <!-- ══ INSTRUCCIONES ══ -->
-    <div class="bg-spark-10 border border-spark-100 rounded-xl px-5 py-4 text-sm text-spark-140 no-print" role="note">
-      <strong>¿Cómo usar?</strong> Para cada material, selecciona el estatus:
-      <span class="font-semibold text-wgreen-100">✅ OK</span> —
-      <span class="font-semibold text-wred-100">❌ No instalado</span> —
-      <span class="font-semibold text-spark-140">⚠️ Instalado incorrectamente</span>.
-      Agrega comentarios si es necesario. Al terminar, haz clic en 🖨️ para guardar como PDF.
+    <!-- ═══ RESUMEN RÁPIDO ═══ -->
+    <div class="grid grid-cols-3 gap-2 no-print">
+      <div class="bg-white rounded-2xl shadow p-3 text-center">
+        <p id="cnt-ok" class="text-2xl font-bold text-wgreen-100">0</p>
+        <p class="text-xs text-wgray-100 mt-0.5">✅ OK</p>
+      </div>
+      <div class="bg-white rounded-2xl shadow p-3 text-center">
+        <p id="cnt-bad" class="text-2xl font-bold text-wred-100">0</p>
+        <p class="text-xs text-wgray-100 mt-0.5">❌ Faltante</p>
+      </div>
+      <div class="bg-white rounded-2xl shadow p-3 text-center">
+        <p id="cnt-wrn" class="text-2xl font-bold text-spark-140">0</p>
+        <p class="text-xs text-wgray-100 mt-0.5">⚠️ Incorrecto</p>
+      </div>
     </div>
 
-    <!-- ══ SECCIÓN 1: SEÑALÉTICA EXTERIOR ══ -->
-    <section class="section-card bg-white rounded-xl shadow-md overflow-hidden" aria-labelledby="sec-ext">
-      <div class="bg-wblue-100 text-white px-6 py-3">
-        <h2 id="sec-ext" class="font-bold text-base">🏪 1. Señalética Exterior</h2>
-      </div>
-      <div class="divide-y divide-wgray-10" id="list-exterior"></div>
-    </section>
+    <!-- ═══ SECTIONS RENDERED HERE ═══ -->
+    <div id="checklist-root" class="space-y-4"></div>
 
-    <!-- ══ SECCIÓN 2: SEÑALÉTICA INTERIOR ══ -->
-    <section class="section-card bg-white rounded-xl shadow-md overflow-hidden" aria-labelledby="sec-int">
-      <div class="bg-wblue-100 text-white px-6 py-3">
-        <h2 id="sec-int" class="font-bold text-base">🏬 2. Señalética Interior</h2>
-      </div>
-      <div class="divide-y divide-wgray-10" id="list-interior"></div>
-    </section>
-
-    <!-- ══ SECCIÓN 3: MATERIAL POP / PROMOCIONAL ══ -->
-    <section class="section-card bg-white rounded-xl shadow-md overflow-hidden" aria-labelledby="sec-pop">
-      <div class="bg-wblue-100 text-white px-6 py-3">
-        <h2 id="sec-pop" class="font-bold text-base">🎯 3. Material POP / Promocional</h2>
-      </div>
-      <div class="divide-y divide-wgray-10" id="list-pop"></div>
-    </section>
-
-    <!-- ══ SECCIÓN 4: PUNTOS DE PAGO ══ -->
-    <section class="section-card bg-white rounded-xl shadow-md overflow-hidden" aria-labelledby="sec-caja">
-      <div class="bg-wblue-100 text-white px-6 py-3">
-        <h2 id="sec-caja" class="font-bold text-base">💳 4. Área de Cajas</h2>
-      </div>
-      <div class="divide-y divide-wgray-10" id="list-caja"></div>
-    </section>
-
-    <!-- ══ OBSERVACIONES GENERALES ══ -->
-    <section class="section-card bg-white rounded-xl shadow-md p-6" aria-labelledby="sec-obs">
-      <h2 id="sec-obs" class="text-lg font-bold text-wblue-100 mb-3 border-b border-wgray-50 pb-2">
-        📝 Observaciones Generales
+    <!-- ═══ OBSERVACIONES ═══ -->
+    <section class="bg-white rounded-2xl shadow p-4">
+      <h2 class="text-base font-bold text-wblue-100 mb-3 flex items-center gap-2">
+        <span class="text-xl">📝</span> Observaciones generales
       </h2>
-      <textarea id="observaciones" rows="5"
-        placeholder="Escribe aquí cualquier observación adicional sobre la visita..."
-        class="w-full border border-wgray-50 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-wblue-100 resize-none"
+      <textarea id="f-obs" rows="4" placeholder="Notas adicionales sobre la visita..."
+        class="w-full border border-wgray-50 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-wblue-100 resize-none"
         aria-label="Observaciones generales"></textarea>
     </section>
 
-    <!-- ══ RESUMEN ══ -->
-    <section class="section-card bg-white rounded-xl shadow-md p-6" aria-labelledby="sec-resumen">
-      <h2 id="sec-resumen" class="text-lg font-bold text-wblue-100 mb-4 border-b border-wgray-50 pb-2">
-        📊 Resumen
-      </h2>
-      <div class="grid grid-cols-3 gap-4 text-center mb-4">
-        <div class="rounded-xl bg-wgreen-100/10 border border-wgreen-100/30 py-4">
-          <p id="cnt-ok" class="text-3xl font-bold text-wgreen-100">0</p>
-          <p class="text-sm text-wgray-100 mt-1">✅ OK</p>
-        </div>
-        <div class="rounded-xl bg-wred-100/10 border border-wred-100/30 py-4">
-          <p id="cnt-bad" class="text-3xl font-bold text-wred-100">0</p>
-          <p class="text-sm text-wgray-100 mt-1">❌ No instalado</p>
-        </div>
-        <div class="rounded-xl bg-spark-100/20 border border-spark-100/50 py-4">
-          <p id="cnt-warn" class="text-3xl font-bold text-spark-140">0</p>
-          <p class="text-sm text-wgray-100 mt-1">⚠️ Incorrecto</p>
-        </div>
-      </div>
-      <!-- Barra de progreso -->
-      <div class="mb-2 flex justify-between text-xs text-wgray-100">
-        <span>Completado</span>
-        <span id="pct-label">0 / 0 revisados</span>
-      </div>
-      <div class="w-full bg-wgray-50 rounded-full h-3" role="progressbar"
-        aria-labelledby="pct-label" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" id="progress-bar-wrap">
-        <div id="progress-bar" class="bg-wblue-100 h-3 rounded-full transition-all duration-300" style="width:0%"></div>
-      </div>
+    <!-- ═══ FIRMA ═══ -->
+    <section class="bg-white rounded-2xl shadow p-4">
+      <h2 class="text-base font-bold text-wblue-100 mb-3">✍️ Firma del auditor</h2>
+      <div class="border-b-2 border-wgray-160 h-12 mt-6"></div>
+      <p class="text-xs text-wgray-100 mt-1">Nombre y firma</p>
     </section>
 
-    <!-- ══ FIRMAS ══ -->
-    <section class="section-card bg-white rounded-xl shadow-md p-6" aria-labelledby="sec-firma">
-      <h2 id="sec-firma" class="text-lg font-bold text-wblue-100 mb-4 border-b border-wgray-50 pb-2">
-        ✍️ Firmas
-      </h2>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-        <div>
-          <p class="text-sm font-medium mb-2">Auditor responsable</p>
-          <div class="border-b-2 border-wgray-160 h-12"></div>
-          <p class="text-xs text-wgray-100 mt-1">Nombre y firma</p>
-        </div>
-        <div>
-          <p class="text-sm font-medium mb-2">Contacto en tienda</p>
-          <div class="border-b-2 border-wgray-160 h-12"></div>
-          <p class="text-xs text-wgray-100 mt-1">Nombre y firma</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Print button bottom -->
-    <div class="text-center pb-8 no-print">
+    <!-- Print + Reset -->
+    <div class="flex gap-3 pb-8 no-print">
+      <button onclick="resetAll()"
+        class="flex-1 py-3 rounded-2xl border-2 border-wgray-50 text-wgray-100 font-semibold text-sm hover:bg-wgray-10 active:bg-wgray-50 transition">
+        🔄 Limpiar
+      </button>
       <button onclick="window.print()"
-        class="px-8 py-3 bg-wblue-100 text-white font-semibold rounded-xl hover:bg-wblue-110 active:bg-wblue-130 transition text-base shadow-md"
-        aria-label="Imprimir o guardar como PDF">
-        🖨️ Guardar / Imprimir PDF
+        class="flex-1 py-3 rounded-2xl bg-wblue-100 text-white font-semibold text-sm hover:bg-wblue-110 active:bg-wblue-130 transition shadow">
+        🖨️ Imprimir / PDF
       </button>
     </div>
 
   </main>
 
-  <script>
-    // ── Checklist data ──────────────────────────────────────────────────────
-    const ITEMS = {
-      exterior: [
-        { id: 'ext-1', label: 'Cartel principal de fachada (logo Walmart)' },
-        { id: 'ext-2', label: 'Banners de promociones en entrada exterior' },
-        { id: 'ext-3', label: 'Señalética de horarios de atención (exterior)' },
-        { id: 'ext-4', label: 'Cartel de estacionamiento / dirección' },
-        { id: 'ext-5', label: 'Banners laterales de campaña activa' },
-      ],
-      interior: [
-        { id: 'int-1', label: 'Señalética de pasillos y departamentos' },
-        { id: 'int-2', label: 'Señalética de emergencia y salidas' },
-        { id: 'int-3', label: 'Carteles de precios en cabeceras de góndola' },
-        { id: 'int-4', label: 'Señalética de sección de frutas y verduras' },
-        { id: 'int-5', label: 'Señalética de sección electrónica / línea blanca' },
-        { id: 'int-6', label: 'Señalética de farmacia (si aplica)' },
-        { id: 'int-7', label: 'Material de temporada / campaña en puntos calientes' },
-      ],
-      pop: [
-        { id: 'pop-1', label: 'Stoppers de precio en exhibidores' },
-        { id: 'pop-2', label: 'Colgantes (wobblers) de promociones' },
-        { id: 'pop-3', label: 'Displays de piso / islas promocionales' },
-        { id: 'pop-4', label: 'Cenefas de góndola con campaña activa' },
-        { id: 'pop-5', label: 'Roll-ups / mamparas de campaña' },
-      ],
-      caja: [
-        { id: 'caj-1', label: 'Señalética de cajas rápidas (límite de artículos)' },
-        { id: 'caj-2', label: 'Material promocional en zona de espera de caja' },
-        { id: 'caj-3', label: 'Cartel de medios de pago aceptados' },
-        { id: 'caj-4', label: 'Señalética de Caja Self-Checkout (si aplica)' },
-        { id: 'caj-5', label: 'Material de loyalty / Walmart+ en cajas' },
-      ],
-    };
+<script>
+// ─── DATA ──────────────────────────────────────────────────────────────────
+const SECTIONS = [
+  {
+    id: 'preventa', phase: 'PREVENTA', phaseColor: '#995213', phaseBg: '#fff8e7',
+    title: '🎯 Preventa', sub: '22 – 24 de Mayo 2026',
+    items: [
+      { id:'p1', mat:'Aéreo Entrada',         ubi:'Accesos de la tienda',  nota:'A 3 m de altura, entre pendones de campaña Mundial.' },
+      { id:'p2', mat:'Torre de Entrada LOCAL', ubi:'Accesos de la tienda',  nota:'Cara principal = 18 MSI. Aplica solo CDMX y Edo. Méx.' },
+      { id:'p3', mat:'Torre de Entrada FORÁNEA',ubi:'Accesos de la tienda', nota:'Cara principal = 18 MSI. Aplica resto del país.' },
+      { id:'p4', mat:'Inserto Grande Preventa',ubi:'Toda la tienda',        nota:'En porta precios grandes de exhibiciones participantes.' },
+      { id:'p5', mat:'Dangler Preventa',       ubi:'Toda la tienda',        nota:'En top #35 artículos del Playbook. Sin saturar.' },
+    ]
+  },
+  {
+    id: 'fachada', phase: 'HOT SALE', phaseColor: '#fff', phaseBg: '#0053e2',
+    title: '🏪 Fachada', sub: '25 Mayo – 2 Junio 2026',
+    items: [
+      { id:'hs1', mat:'Lona Fachada', ubi:'Fachada de la tienda', nota:'En bastidor. Bien tensada, sin arrugas.' },
+    ]
+  },
+  {
+    id: 'accesos', phase: 'HOT SALE', phaseColor: '#fff', phaseBg: '#0053e2',
+    title: '🚪 Accesos', sub: '25 Mayo – 2 Junio 2026',
+    items: [
+      { id:'hs2', mat:'Aéreo Entrada',             ubi:'Accesos de la tienda', nota:'A 3 m de altura, entre pendones de campaña Mundial.' },
+      { id:'hs3', mat:'Torre de Entrada (copete HS)',ubi:'Accesos de la tienda', nota:'Copete Hot Sale colocado sobre la torre armada en Preventa.' },
+      { id:'hs4', mat:'Backer Grande Ad Match',     ubi:'Accesos de la tienda', nota:'Visible para clientes. En puertas corredizas si las tiene.' },
+    ]
+  },
+  {
+    id: 'action', phase: 'HOT SALE', phaseColor: '#fff', phaseBg: '#0053e2',
+    title: '🛒 Action Alley', sub: '25 Mayo – 2 Junio 2026',
+    items: [
+      { id:'hs5', mat:'Aéreo Pasillo',    ubi:'Action Alley',                  nota:'Frente a línea de cajas, a 3 m. Intercalado con banderas Mundial.' },
+      { id:'hs6', mat:'Laterales M6',     ubi:'Action Alley – Tren de pantallas',nota:'Orden: Genérico / 18 MSI / Compra hoy / Genérico. Mitad del mueble.' },
+      { id:'hs7', mat:'Laterales Grandes',ubi:'Action Alley – Góndolas',        nota:'Uno c/2 cabeceras vacías. MG: 18 MSI-AYUDA-PROMO SKIP. Abarrotes: QR-60 min.' },
+    ]
+  },
+  {
+    id: 'electronica', phase: 'HOT SALE', phaseColor: '#fff', phaseBg: '#0053e2',
+    title: '📱 Electrónica', sub: '25 Mayo – 2 Junio 2026',
+    items: [
+      { id:'hs8',  mat:'Aéreo Electrónica y Telefonía', ubi:'Electrónica y Telefonía',          nota:'A 3 m de altura, visible desde pasillo principal.' },
+      { id:'hs9',  mat:'Dangler Ad Match',               ubi:'Electrónica, Hogar y Línea Blanca', nota:'En artículos >$300 que NO se imantan. Intercalado.' },
+      { id:'hs10', mat:'Imán CE (Catálogo Extendido)',   ubi:'Electrónica, Hogar y Línea Blanca', nota:'En artículos que sí se imantan. Intercalado, sin saturar.' },
+      { id:'hs11', mat:'Fag Tag',                        ubi:'Electrónica',                      nota:'En productos participantes usando micas Fag Tag. Solo 1 versión.' },
+      { id:'hs12', mat:'Dangler Pantalla',               ubi:'Mesas de TVs',                     nota:'Esquina superior derecha. Intercalado con otras señalizaciones.' },
+    ]
+  },
+  {
+    id: 'lb', phase: 'HOT SALE', phaseColor: '#fff', phaseBg: '#0053e2',
+    title: '🍳 Línea Blanca', sub: '25 Mayo – 2 Junio 2026',
+    items: [
+      { id:'hs13', mat:'Maxi-Imanes',                ubi:'Línea Blanca y Electrónica', nota:'Al centro de artículos imanables NO transportables. Esquinas superiores libres.' },
+      { id:'hs14', mat:'Imán Producto de Exhibición',ubi:'Línea Blanca',              nota:'Esquina superior DERECHA en artículos GDM del programa Venta Anticipada.' },
+      { id:'hs15', mat:'Panza',                      ubi:'Línea Blanca',              nota:'Esquina superior IZQUIERDA en productos participantes. Solo 1 versión.' },
+    ]
+  },
+  {
+    id: 'hogar', phase: 'HOT SALE', phaseColor: '#fff', phaseBg: '#0053e2',
+    title: '🏠 Hogar', sub: '25 Mayo – 2 Junio 2026',
+    items: [
+      { id:'hs16', mat:'Aéreo Envío Sin Costo', ubi:'Departamento de Hogar', nota:'A 3 m de altura. Visible desde el pasillo del Action Alley.' },
+    ]
+  },
+  {
+    id: 'ropa', phase: 'HOT SALE', phaseColor: '#fff', phaseBg: '#0053e2',
+    title: '👕 Ropa', sub: '25 Mayo – 2 Junio 2026',
+    items: [
+      { id:'hs17', mat:'Aéreo Ropa – 18 MSI',      ubi:'Ropa – inicio (frente a cajas)',      nota:'A 3 m. Primer aéreo al inicio del departamento.' },
+      { id:'hs18', mat:'Aéreo Ropa – Promo Skip',   ubi:'Ropa – final (lado consumibles)',     nota:'A 3 m. Segundo aéreo al final del departamento.' },
+    ]
+  },
+  {
+    id: 'telefonia', phase: 'HOT SALE', phaseColor: '#fff', phaseBg: '#0053e2',
+    title: '📲 Telefonía', sub: '25 Mayo – 2 Junio 2026',
+    items: [
+      { id:'hs19', mat:'Banderas Telefonía', ubi:'Telefonía', nota:'En productos participantes según guía de mercadeo. Cambian en parte superior.' },
+    ]
+  },
+  {
+    id: 'kiosco', phase: 'HOT SALE', phaseColor: '#fff', phaseBg: '#0053e2',
+    title: '💻 Kiosco', sub: '25 Mayo – 2 Junio 2026',
+    items: [
+      { id:'hs20', mat:'Copete Laptop', ubi:'Kiosco',       nota:'SOLO en pantallas de Kioscos en línea. NO en productos de exhibición.' },
+      { id:'hs21', mat:'Flecha Kiosco', ubi:'Isla de .com', nota:'A 3 m sobre módulo Walmart.com.', cond:'kiosco' },
+    ]
+  },
+  {
+    id: 'baterias', phase: 'HOT SALE', phaseColor: '#fff', phaseBg: '#0053e2',
+    title: '🔋 Baterías y Llantas', sub: '25 Mayo – 2 Junio 2026',
+    items: [
+      { id:'hs22', mat:'Backer Chico – Baterías', ubi:'Exhibición de Baterías y Llantas', nota:'Instalado con cinta doble cara por la parte posterior. Sin tapar precios.' },
+    ]
+  },
+  {
+    id: 'senalizacion', phase: 'HOT SALE', phaseColor: '#fff', phaseBg: '#0053e2',
+    title: '🏷️ Señalización de Precios', sub: '25 Mayo – 2 Junio 2026',
+    items: [
+      { id:'hs23', mat:'Insertos Chicos',         ubi:'Toda la tienda',  nota:'En porta precios pequeños. Sin rotulado manual.',              cond:'actualizada',    tag:'Tiendas Actualizadas' },
+      { id:'hs24', mat:'Insertos Grandes',         ubi:'Toda la tienda',  nota:'En porta precios grandes. Sin rotulado manual.',              cond:'actualizada',    tag:'Tiendas Actualizadas' },
+      { id:'hs25', mat:'Insertos Chicos',          ubi:'Toda la tienda',  nota:'En porta precios pequeños. Distinguir de tiendas actualizadas.', cond:'no-actualizada', tag:'Tiendas NO Actualizadas' },
+      { id:'hs26', mat:'Backers Chicos',           ubi:'Action Alley',    nota:'Precios >5 cifras en porta precios chicos. Sin rotulado manual.', cond:'no-actualizada', tag:'Tiendas NO Actualizadas' },
+      { id:'hs27', mat:'Backers Grandes',          ubi:'Action Alley',    nota:'Precios >5 cifras en cabeceras o islas. Info completa con plantilla.', cond:'no-actualizada', tag:'Tiendas NO Actualizadas' },
+      { id:'hs28', mat:'Backers Grandes (Agotados)',ubi:'Action Alley',   nota:'Para señalizar inexistencias o artículos agotados.',           cond:'no-actualizada', tag:'Tiendas NO Actualizadas' },
+    ]
+  },
+  {
+    id: 'ceb', phase: 'CEB', phaseColor: '#fff', phaseBg: '#333',
+    title: '📡 Centro Experiencia BAIT', sub: 'Solo tiendas en listado',
+    items: [
+      { id:'ceb1', mat:'Standee con Pata – Telefonía', ubi:'Centro de Experiencia BAIT', nota:'En accesos del CEB. Sin bloquear paso de clientes ni carritos.', cond:'ceb' },
+    ]
+  },
+];
 
-    // ── Render a checklist row ──────────────────────────────────────────────
-    function renderRow(item) {
-      const div = document.createElement('div');
-      div.className = 'checklist-row px-5 py-4 flex flex-col sm:flex-row sm:items-start gap-3';
-      div.innerHTML = `
-        <div class="flex-1 min-w-0">
-          <p class="text-sm font-medium leading-snug">${item.label}</p>
-          <textarea
-            id="comment-${item.id}"
-            rows="1"
-            placeholder="Comentarios (opcional)…"
-            class="mt-2 w-full text-xs border border-wgray-50 rounded-md px-2 py-1 focus:outline-none focus:ring-2 focus:ring-wblue-100 resize-none text-wgray-100"
-            aria-label="Comentarios para: ${item.label}"></textarea>
-        </div>
-        <div class="flex gap-2 flex-shrink-0 mt-1 sm:mt-0" role="group" aria-label="Estatus de ${item.label}">
-          <button
-            class="status-btn btn-ok border-2 border-wgreen-100 text-wgreen-100 rounded-lg px-3 py-1.5 text-xs font-semibold hover:bg-wgreen-100 hover:text-white transition"
-            data-id="${item.id}" data-val="ok"
-            aria-pressed="false"
-            onclick="setStatus(this, '${item.id}', 'ok')">✅ OK</button>
-          <button
-            class="status-btn btn-bad border-2 border-wred-100 text-wred-100 rounded-lg px-3 py-1.5 text-xs font-semibold hover:bg-wred-100 hover:text-white transition"
-            data-id="${item.id}" data-val="bad"
-            aria-pressed="false"
-            onclick="setStatus(this, '${item.id}', 'bad')">❌ No</button>
-          <button
-            class="status-btn btn-warn border-2 border-spark-100 text-spark-140 rounded-lg px-3 py-1.5 text-xs font-semibold hover:bg-spark-100 transition"
-            data-id="${item.id}" data-val="warn"
-            aria-pressed="false"
-            onclick="setStatus(this, '${item.id}', 'warn')">⚠️ Inc.</button>
-        </div>
-      `;
-      return div;
-    }
+// ─── STATE ─────────────────────────────────────────────────────────────────
+const state   = {};   // { itemId: 'ok'|'bad'|'wrn'|null }
+let tipoActual = 'actualizada';
+const extrasActivos = new Set();
 
-    // ── Set status for a row ────────────────────────────────────────────────
-    const state = {};
+// ─── RENDER ────────────────────────────────────────────────────────────────
+function renderAll() {
+  const root = document.getElementById('checklist-root');
+  root.innerHTML = '';
+  SECTIONS.forEach(sec => root.appendChild(buildSection(sec)));
+  applyFilters();
+  updateSummary();
+}
 
-    function setStatus(btn, id, val) {
-      // Toggle off if clicking same
-      if (state[id] === val) {
-        state[id] = null;
-        val = null;
-      } else {
-        state[id] = val;
-      }
-      // Update aria-pressed on sibling buttons
-      const siblings = btn.closest('[role="group"]').querySelectorAll('button');
-      siblings.forEach(b => {
-        b.setAttribute('aria-pressed', 'false');
-        b.classList.remove('active');
-      });
-      if (val) {
-        btn.setAttribute('aria-pressed', 'true');
-        btn.classList.add('active');
-      }
-      updateSummary();
-    }
+function buildSection(sec) {
+  const wrap = document.createElement('section');
+  wrap.className = 'bg-white rounded-2xl shadow overflow-hidden section-block';
+  wrap.dataset.section = sec.id;
 
-    // ── Summary / progress ──────────────────────────────────────────────────
-    function updateSummary() {
-      let ok = 0, bad = 0, warn = 0;
-      Object.values(state).forEach(v => {
-        if (v === 'ok')   ok++;
-        if (v === 'bad')  bad++;
-        if (v === 'warn') warn++;
-      });
-      const total    = Object.values(ITEMS).flat().length;
-      const answered = ok + bad + warn;
+  const hdr = document.createElement('div');
+  hdr.className = 'sec-header px-4 py-3 flex items-center gap-2';
+  hdr.style.cssText = `background:${sec.phaseBg};color:${sec.phaseColor}`;
+  hdr.innerHTML = `
+    <div class="flex-1 min-w-0">
+      <p class="font-bold text-sm leading-tight">${sec.title}</p>
+      <p class="text-xs opacity-80">${sec.sub}</p>
+    </div>
+    <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-white/20">${sec.phase}</span>`;
+  wrap.appendChild(hdr);
 
-      document.getElementById('cnt-ok').textContent   = ok;
-      document.getElementById('cnt-bad').textContent  = bad;
-      document.getElementById('cnt-warn').textContent = warn;
-      document.getElementById('pct-label').textContent = `${answered} / ${total} revisados`;
+  const list = document.createElement('div');
+  list.className = 'divide-y divide-wgray-10';
+  sec.items.forEach(item => {
+    state[item.id] = null;
+    list.appendChild(buildItem(item));
+  });
+  wrap.appendChild(list);
+  return wrap;
+}
 
-      const pct = total ? Math.round((answered / total) * 100) : 0;
-      const bar = document.getElementById('progress-bar');
-      bar.style.width = pct + '%';
-      document.getElementById('progress-bar-wrap').setAttribute('aria-valuenow', pct);
-    }
+function buildItem(item) {
+  const div = document.createElement('div');
+  div.className = 'item-card px-4 py-3 cond-item';
+  div.dataset.itemId = item.id;
+  if (item.cond) div.dataset.cond = item.cond;
 
-    // ── Reset form ──────────────────────────────────────────────────────────
-    function resetForm() {
-      if (!confirm('¿Limpiar todo el formulario? Esta acción no se puede deshacer.')) return;
-      document.querySelectorAll('input, textarea').forEach(el => el.value = '');
-      document.querySelectorAll('.status-btn').forEach(b => {
-        b.classList.remove('active');
-        b.setAttribute('aria-pressed', 'false');
-      });
-      Object.keys(state).forEach(k => delete state[k]);
-      updateSummary();
-      // Set today's date back
-      document.getElementById('fecha').valueAsDate = new Date();
-    }
+  const tagHtml = item.tag
+    ? `<span class="inline-block text-xs px-1.5 py-0.5 rounded bg-wgray-10 text-wgray-100 mb-1">${item.tag}</span><br>`
+    : '';
 
-    // ── Init ────────────────────────────────────────────────────────────────
-    function init() {
-      // Initialize state keys
-      Object.values(ITEMS).flat().forEach(item => { state[item.id] = null; });
+  div.innerHTML = `
+    <div class="mb-2">
+      ${tagHtml}
+      <p class="font-semibold text-sm leading-snug">${item.mat}</p>
+      <p class="text-xs text-wgray-100 mt-0.5">📍 ${item.ubi}</p>
+      <p class="text-xs text-spark-140 mt-0.5 italic">💡 ${item.nota}</p>
+    </div>
+    <div class="flex gap-2" role="group" aria-label="Estatus: ${item.mat}">
+      <button class="status-btn btn-ok flex-1 border-2 border-wgreen-100 text-wgreen-100 rounded-xl py-2.5 text-xs font-bold active:scale-95 transition"
+        data-id="${item.id}" data-val="ok" onclick="setStatus(this,'${item.id}','ok')" aria-pressed="false">✅ OK</button>
+      <button class="status-btn btn-bad flex-1 border-2 border-wred-100 text-wred-100 rounded-xl py-2.5 text-xs font-bold active:scale-95 transition"
+        data-id="${item.id}" data-val="bad" onclick="setStatus(this,'${item.id}','bad')" aria-pressed="false">❌ Falta</button>
+      <button class="status-btn btn-wrn flex-1 border-2 border-spark-100 text-spark-140 rounded-xl py-2.5 text-xs font-bold active:scale-95 transition"
+        data-id="${item.id}" data-val="wrn" onclick="setStatus(this,'${item.id}','wrn')" aria-pressed="false">⚠️ Inc.</button>
+    </div>
+    <textarea rows="1" placeholder="Comentarios (opcional)…"
+      class="mt-2 w-full text-xs border border-wgray-50 rounded-xl px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-wblue-100 resize-none text-wgray-100"
+      aria-label="Comentarios para ${item.mat}"></textarea>`;
+  return div;
+}
 
-      // Render rows
-      Object.entries(ITEMS).forEach(([section, items]) => {
-        const container = document.getElementById('list-' + section);
-        items.forEach(item => container.appendChild(renderRow(item)));
-      });
+// ─── INTERACTIONS ───────────────────────────────────────────────────────────
+function setStatus(btn, id, val) {
+  if (state[id] === val) { state[id] = null; val = null; }
+  else { state[id] = val; }
 
-      // Set today's date
-      document.getElementById('fecha').valueAsDate = new Date();
+  btn.closest('[role="group"]').querySelectorAll('button').forEach(b => {
+    b.classList.remove('active');
+    b.setAttribute('aria-pressed', 'false');
+  });
+  if (val) { btn.classList.add('active'); btn.setAttribute('aria-pressed', 'true'); }
+  updateSummary();
+}
 
-      updateSummary();
-    }
+function setTipo(btn) {
+  tipoActual = btn.dataset.tipo;
+  document.querySelectorAll('.tipo-btn').forEach(b => {
+    const active = b === btn;
+    b.classList.toggle('active', active);
+    b.classList.toggle('bg-blue-50', active);
+    b.classList.toggle('border-wblue-100', active);
+    b.classList.toggle('text-wblue-100', active);
+    b.classList.toggle('border-wgray-50', !active);
+    b.classList.toggle('text-wgray-100', !active);
+  });
+  applyFilters();
+  updateSummary();
+}
 
-    init();
-  </script>
+function toggleExtra(btn) {
+  const key = btn.dataset.extra;
+  if (extrasActivos.has(key)) {
+    extrasActivos.delete(key);
+    btn.classList.remove('bg-blue-50','border-wblue-100','text-wblue-100');
+    btn.classList.add('border-wgray-50','text-wgray-100');
+  } else {
+    extrasActivos.add(key);
+    btn.classList.add('bg-blue-50','border-wblue-100','text-wblue-100');
+    btn.classList.remove('border-wgray-50','text-wgray-100');
+  }
+  applyFilters();
+  updateSummary();
+}
+
+function applyFilters() {
+  document.querySelectorAll('.cond-item[data-cond]').forEach(el => {
+    const cond = el.dataset.cond;
+    let visible = false;
+    if (cond === tipoActual)          visible = true;
+    if (extrasActivos.has(cond))      visible = true;
+    el.classList.toggle('hidden', !visible);
+  });
+}
+
+function visibleItemIds() {
+  return [...document.querySelectorAll('.cond-item')]
+    .filter(el => !el.classList.contains('hidden'))
+    .map(el => el.dataset.itemId);
+}
+
+function updateSummary() {
+  const ids = visibleItemIds();
+  let ok = 0, bad = 0, wrn = 0;
+  ids.forEach(id => {
+    if (state[id] === 'ok')  ok++;
+    if (state[id] === 'bad') bad++;
+    if (state[id] === 'wrn') wrn++;
+  });
+  const answered = ok + bad + wrn;
+  const total    = ids.length;
+  const pct      = total ? Math.round((answered / total) * 100) : 0;
+
+  document.getElementById('cnt-ok').textContent  = ok;
+  document.getElementById('cnt-bad').textContent = bad;
+  document.getElementById('cnt-wrn').textContent = wrn;
+  document.getElementById('bar-pct').textContent = `${answered}/${total}`;
+  document.getElementById('bar-fill').style.width = pct + '%';
+}
+
+function updateBarLabel() {
+  const num    = document.getElementById('f-num').value;
+  const nombre = document.getElementById('f-nombre').value;
+  const label  = [num && `#${num}`, nombre].filter(Boolean).join(' – ') || 'Hot Sale 2026 — Scouting';
+  document.getElementById('bar-store').textContent = label;
+}
+
+function resetAll() {
+  if (!confirm('¿Limpiar todo el formulario?')) return;
+  document.querySelectorAll('input[type="text"],input[type="number"],textarea').forEach(el => el.value = '');
+  document.getElementById('f-fecha').valueAsDate = new Date();
+  document.querySelectorAll('.status-btn').forEach(b => {
+    b.classList.remove('active');
+    b.setAttribute('aria-pressed','false');
+  });
+  Object.keys(state).forEach(k => state[k] = null);
+  updateBarLabel();
+  updateSummary();
+}
+
+// ─── INIT ───────────────────────────────────────────────────────────────────
+renderAll();
+document.getElementById('f-fecha').valueAsDate = new Date();
+</script>
 </body>
 </html>
