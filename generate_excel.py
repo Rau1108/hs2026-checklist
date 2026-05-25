@@ -1,322 +1,317 @@
 #!/usr/bin/env python3
 """
-Genera el checklist de Scouting Hot Sale 2026 en Excel (.xlsx).
+Checklist Scouting Hot Sale 2026 — Google Sheets / Excel Online ready.
 Uso: uv run --with openpyxl generate_excel.py
-Salida: checklist-hot-sale-2026.xlsx
 """
+import shutil
 from openpyxl import Workbook
-from openpyxl.styles import (
-    PatternFill, Font, Alignment, Border, Side, GradientFill
-)
+from openpyxl.styles import PatternFill, Font, Alignment, Border, Side
+from openpyxl.worksheet.datavalidation import DataValidation
 from openpyxl.styles.differential import DifferentialStyle
 from openpyxl.formatting.rule import Rule
-from openpyxl.worksheet.datavalidation import DataValidation
-from openpyxl.utils import get_column_letter
 
-# ── Colores Walmart ──────────────────────────────────────────────────────────
-C_BLUE      = '0053E2'
-C_BLUE_LT   = 'D6E4FF'
-C_YELLOW    = 'FFC220'
-C_GREEN     = '2A8703'
-C_GREEN_LT  = 'E6F4E1'
-C_RED       = 'EA1100'
-C_RED_LT    = 'FDE8E7'
-C_ORANGE    = '995213'
-C_ORANGE_LT = 'FFF8E7'
-C_GRAY_HDR  = 'F0F4FF'
-C_GRAY_ROW  = 'F8F8F8'
-C_WHITE     = 'FFFFFF'
-C_DARK      = '1A1A1A'
-C_GRAY_MID  = '767676'
+# ── Paleta ───────────────────────────────────────────────────────────────────
+BLUE      = '0053E2'
+BLUE_LT   = 'D6E4FF'
+YELLOW    = 'FFC220'
+GREEN     = '2A8703'
+GREEN_LT  = 'D6EDCF'
+RED       = 'EA1100'
+RED_LT    = 'FADADD'
+ORANGE    = '995213'
+ORANGE_LT = 'FFF0CC'
+GRAY_ROW  = 'F5F7FF'
+GRAY_TXT  = '555555'
+WHITE     = 'FFFFFF'
+DARK      = '1A1A1A'
 
-# ── Datos ────────────────────────────────────────────────────────────────────
-SECTIONS = [
-    ('🏪 Fachada', [
-        ('Lona Fachada',                  'Fachada de la tienda',               'En bastidor. Bien tensada, sin arrugas.'),
-    ]),
-    ('🚪 Accesos', [
-        ('Aéreo Entrada',                 'Accesos de la tienda',               'A 3 m de altura, entre pendones campaña Mundial.'),
-        ('Torre de Entrada',              'Accesos de la tienda',               'Torre armada y copete Hot Sale colocado en cada acceso.'),
-        ('Backer Grande Ad Match',        'Accesos de la tienda',               'Visible para clientes. En puertas corredizas si las tiene.'),
-    ]),
-    ('🛒 Action Alley', [
-        ('Aéreo Pasillo',                 'Action Alley',                       'Frente a línea de cajas, a 3 m. Intercalado con banderas Mundial.'),
-        ('Laterales M6',                  'Action Alley – Tren de pantallas',   'Orden: Genérico / 18 MSI / Compra hoy / Genérico. Mitad del mueble.'),
-        ('Laterales Grandes',             'Action Alley – Góndolas',            '1 c/2 cabeceras vacías. MG: 18MSI–AYUDA–PROMO SKIP. Abarrotes: QR-60 min.'),
-    ]),
-    ('📱 Electrónica', [
-        ('Aéreo Electrónica y Telefonía', 'Electrónica y Telefonía',            'A 3 m. Visible desde pasillo principal.'),
-        ('Dangler Ad Match',              'Electrónica, Hogar y Línea Blanca',  'En artículos >$300 que NO se imantan. Sin saturar.'),
-        ('Imán CE (Catálogo Extendido)',  'Electrónica, Hogar y Línea Blanca',  'En artículos que sí se imantan. Sin saturar.'),
-        ('Fag Tag',                       'Electrónica',                        'En productos participantes con micas Fag Tag. Solo 1 versión.'),
-        ('Dangler Pantalla',              'Mesas de TVs',                       'Esquina superior derecha. Intercalado con otras señalizaciones.'),
-    ]),
-    ('🍳 Línea Blanca', [
-        ('Maxi-Imanes',                   'Línea Blanca y Electrónica',         'Al centro de artículos imanables NO transportables. Esquinas libres.'),
-        ('Imán Producto de Exhibición',   'Línea Blanca',                       'Esquina superior DERECHA. Artículos GDM del programa Venta Anticipada.'),
-        ('Panza',                         'Línea Blanca',                       'Esquina superior IZQUIERDA en productos participantes. Solo 1 versión.'),
-    ]),
-    ('🏠 Hogar', [
-        ('Aéreo Envío Sin Costo',         'Departamento de Hogar',              'A 3 m. Visible desde el pasillo del Action Alley.'),
-    ]),
-    ('👕 Ropa', [
-        ('Aéreo Ropa – 18 MSI',           'Ropa – inicio (frente a cajas)',     'A 3 m. Primer aéreo al inicio del departamento.'),
-        ('Aéreo Ropa – Promo Skip',       'Ropa – final (lado consumibles)',    'A 3 m. Segundo aéreo al final del departamento.'),
-    ]),
-    ('📲 Telefonía', [
-        ('Banderas Telefonía',            'Telefonía',                          'En productos participantes según guía de mercadeo.'),
-    ]),
-    ('💻 Kiosco', [
-        ('Copete Laptop',                 'Kiosco',                             'SOLO en pantallas de Kioscos en línea. NO en exhibición.'),
-        ('Flecha Kiosco (si aplica)',     'Isla de .com',                       'A 3 m sobre módulo Walmart.com. Solo 27 tiendas.'),
-    ]),
-    ('🔋 Baterías y Llantas', [
-        ('Backer Chico – Baterías',       'Exhibición Baterías y Llantas',      'Con cinta doble cara por la parte posterior. Sin tapar precios.'),
-    ]),
-    ('🏷️ Señalización – Imagen Nueva', [
-        ('Insertos Chicos',               'Toda la tienda',                     'En porta precios pequeños. Sin rotulado manual.'),
-        ('Insertos Grandes',              'Toda la tienda',                     'En porta precios grandes. Sin rotulado manual.'),
-    ]),
-    ('🏷️ Señalización – Imagen Vieja', [
-        ('Insertos Chicos',               'Toda la tienda',                     'En porta precios pequeños. Distinguir de Imagen Nueva.'),
-        ('Backers Chicos',                'Action Alley',                       'Precios >5 cifras en porta precios chicos. Sin rotulado manual.'),
-        ('Backers Grandes',               'Action Alley',                       'Precios >5 cifras en cabeceras o islas. Con plantilla completa.'),
-        ('Backers Grandes (Agotados)',    'Action Alley',                       'Para señalizar inexistencias o artículos agotados.'),
-    ]),
+def fill(c): return PatternFill('solid', fgColor=c)
+def font(c=DARK, sz=10, bold=False, italic=False):
+    return Font(color=c, size=sz, bold=bold, italic=italic, name='Calibri')
+def align(h='left', v='center', wrap=False):
+    return Alignment(horizontal=h, vertical=v, wrap_text=wrap)
+def border_all():
+    s = Side(style='thin', color='C9C9C9')
+    return Border(left=s, right=s, top=s, bottom=s)
+def border_bottom():
+    s = Side(style='thin', color='0053E2')
+    return Border(bottom=s)
+
+# ── Materiales ────────────────────────────────────────────────────────────────
+ITEMS = [
+    # (Sección, Material, Ubicación)
+    ('🏪 Fachada',                     'Lona Fachada',                  'Fachada de la tienda'),
+    ('🚪 Accesos',                     'Aéreo Entrada',                  'Accesos de la tienda'),
+    ('🚪 Accesos',                     'Torre de Entrada',               'Accesos de la tienda'),
+    ('🚪 Accesos',                     'Backer Grande Ad Match',         'Accesos de la tienda'),
+    ('🛒 Action Alley',                'Aéreo Pasillo',                  'Action Alley'),
+    ('🛒 Action Alley',                'Laterales M6',                   'Action Alley – Tren de pantallas'),
+    ('🛒 Action Alley',                'Laterales Grandes',              'Action Alley – Góndolas'),
+    ('📱 Electrónica',                 'Aéreo Electrónica y Telefonía',  'Electrónica y Telefonía'),
+    ('📱 Electrónica',                 'Dangler Ad Match',               'Electrónica, Hogar y Línea Blanca'),
+    ('📱 Electrónica',                 'Imán CE – Catálogo Extendido',   'Electrónica, Hogar y Línea Blanca'),
+    ('📱 Electrónica',                 'Fag Tag',                        'Electrónica'),
+    ('📱 Electrónica',                 'Dangler Pantalla',               'Mesas de TVs'),
+    ('🍳 Línea Blanca',                'Maxi-Imanes',                    'Línea Blanca y Electrónica'),
+    ('🍳 Línea Blanca',                'Imán Producto de Exhibición',    'Línea Blanca'),
+    ('🍳 Línea Blanca',                'Panza',                          'Línea Blanca'),
+    ('🏠 Hogar',                       'Aéreo Envío Sin Costo',          'Departamento de Hogar'),
+    ('👕 Ropa',                        'Aéreo Ropa – 18 MSI',            'Ropa – inicio (frente a cajas)'),
+    ('👕 Ropa',                        'Aéreo Ropa – Promo Skip',        'Ropa – final (lado consumibles)'),
+    ('📲 Telefonía',                   'Banderas Telefonía',             'Telefonía'),
+    ('💻 Kiosco',                      'Copete Laptop',                  'Kiosco'),
+    ('💻 Kiosco',                      'Flecha Kiosco (si aplica)',      'Isla de .com'),
+    ('🔋 Baterías y Llantas',          'Backer Chico – Baterías',        'Exhibición Baterías y Llantas'),
+    ('🏷️ Señalización – Img. Nueva',   'Insertos Chicos',                'Toda la tienda'),
+    ('🏷️ Señalización – Img. Nueva',   'Insertos Grandes',               'Toda la tienda'),
+    ('🏷️ Señalización – Img. Vieja',   'Insertos Chicos',                'Toda la tienda'),
+    ('🏷️ Señalización – Img. Vieja',   'Backers Chicos',                 'Action Alley'),
+    ('🏷️ Señalización – Img. Vieja',   'Backers Grandes',                'Action Alley'),
+    ('🏷️ Señalización – Img. Vieja',   'Backers Grandes – Agotados',     'Action Alley'),
 ]
 
-STATUS_OPTIONS = '"✅ OK,❌ Faltante,⚠️ Incorrecto,N/A"'
+STATUS_LIST = '"✅ OK,❌ Faltante,⚠️ Incorrecto,➖ N/A"'
+TIPO_LIST   = '"🆕 Imagen Nueva,🏪 Imagen Vieja"'
 
-def thin_border(sides=('left','right','top','bottom')):
-    s = Side(style='thin', color='C9C9C9')
-    kwargs = {k: s if k in sides else Side(style=None) for k in ('left','right','top','bottom')}
-    return Border(**kwargs)
-
-def make_fill(hex_color):
-    return PatternFill(fill_type='solid', fgColor=hex_color)
-
-def bold_font(color=C_DARK, size=10, name='Calibri'):
-    return Font(bold=True, color=color, size=size, name=name)
-
-def normal_font(color=C_DARK, size=10, name='Calibri'):
-    return Font(bold=False, color=color, size=size, name=name)
-
-def center(wrap=False):
-    return Alignment(horizontal='center', vertical='center', wrap_text=wrap)
-
-def left(wrap=False):
-    return Alignment(horizontal='left', vertical='center', wrap_text=wrap)
-
-# ── Construir workbook ───────────────────────────────────────────────────────
 def build():
     wb = Workbook()
     ws = wb.active
     ws.title = 'Checklist'
 
-    # ── Anchos de columna ────────────────────────────────────────────────────
-    ws.column_dimensions['A'].width = 3   # #
-    ws.column_dimensions['B'].width = 30  # Material
-    ws.column_dimensions['C'].width = 28  # Ubicación
-    ws.column_dimensions['D'].width = 38  # Nota
-    ws.column_dimensions['E'].width = 16  # Estatus
-    ws.column_dimensions['F'].width = 30  # Comentarios
+    # ── Anchos ───────────────────────────────────────────────────────────────
+    ws.column_dimensions['A'].width = 28   # Sección
+    ws.column_dimensions['B'].width = 30   # Material
+    ws.column_dimensions['C'].width = 28   # Ubicación
+    ws.column_dimensions['D'].width = 14   # Estatus  ← dropdown
+    ws.column_dimensions['E'].width = 34   # Comentarios
 
-    # ── Fila 1: Logo / título ────────────────────────────────────────────────
-    ws.row_dimensions[1].height = 38
-    ws.merge_cells('A1:F1')
+    # ════════════════════════════════════════════════════════════════════════
+    # FILA 1 — Título
+    # ════════════════════════════════════════════════════════════════════════
+    ws.row_dimensions[1].height = 36
+    ws.merge_cells('A1:E1')
     c = ws['A1']
-    c.value          = '  🛒  Walmart  |  Scouting Hot Sale 2026  —  Checklist de Materiales'
-    c.fill           = make_fill(C_BLUE)
-    c.font           = Font(bold=True, color=C_YELLOW, size=14, name='Calibri')
-    c.alignment      = left()
+    c.value     = '  🛒  Walmart  |  Scouting Hot Sale 2026  —  Checklist de Materiales'
+    c.fill      = fill(BLUE)
+    c.font      = Font(bold=True, color=YELLOW, size=14, name='Calibri')
+    c.alignment = align()
 
-    # ── Fila 2: Subtítulo ────────────────────────────────────────────────────
-    ws.row_dimensions[2].height = 18
-    ws.merge_cells('A2:F2')
+    # FILA 2 — Vigencia
+    ws.row_dimensions[2].height = 16
+    ws.merge_cells('A2:E2')
     c = ws['A2']
-    c.value     = '  Vigencia HOT SALE: 25 de Mayo al 2 de Junio de 2026'
-    c.fill      = make_fill('003EB3')
-    c.font      = Font(color='B3C9FF', size=9, name='Calibri')
-    c.alignment = left()
+    c.value     = '  Vigencia HOT SALE: 25 de Mayo al 2 de Junio de 2026  |  Instrucciones en pestaña ➡️'
+    c.fill      = fill('003EB3')
+    c.font      = Font(color='B3C9FF', size=8, name='Calibri')
+    c.alignment = align()
 
-    # ── Filas 3-7: Datos de la visita ────────────────────────────────────────
-    ws.row_dimensions[3].height = 8   # espacio
+    # ════════════════════════════════════════════════════════════════════════
+    # FILAS 3-8 — Datos de la visita
+    # ════════════════════════════════════════════════════════════════════════
+    ws.row_dimensions[3].height = 6
 
-    info_fields = [
-        ('A4', '# Tienda:',       'B4', ''),
-        ('A5', 'Nombre / Ciudad:','B5', ''),
-        ('A6', 'Auditor:',        'B6', ''),
-        ('A7', 'Fecha:',          'B7', ''),
+    INFO = [
+        (4, '# Tienda',      'B4', 'C4'),
+        (5, 'Nombre / Ciudad','B5', 'C5'),
+        (6, 'Auditor',       'B6', 'C6'),
+        (7, 'Fecha',         'B7', 'C7'),
     ]
-    for label_cell, label_val, val_cell, _ in info_fields:
-        row = int(label_cell[1:])
-        ws.row_dimensions[row].height = 20
-        ws.merge_cells(f'{label_cell}:{label_cell[0]}{label_cell[1:]}')  # no merge needed
-        lc = ws[label_cell]
-        lc.value     = label_val
-        lc.font      = bold_font(C_GRAY_MID, 9)
-        lc.alignment = left()
+    for row, label, val_start, val_end in INFO:
+        ws.row_dimensions[row].height = 22
+        lc = ws[f'A{row}']
+        lc.value     = label
+        lc.font      = font(GRAY_TXT, 9, bold=True)
+        lc.alignment = align(h='right')
 
-        ws.merge_cells(f'{val_cell}:D{val_cell[1:]}')
-        vc = ws[val_cell]
-        vc.font      = normal_font(C_DARK, 10)
-        vc.alignment = left()
-        vc.border    = Border(bottom=Side(style='thin', color=C_BLUE))
+        ws.merge_cells(f'{val_start}:{val_end}')
+        vc = ws[val_start]
+        vc.font      = font(DARK, 11)
+        vc.alignment = align()
+        vc.border    = border_bottom()
 
-    # Tipo de imagen
-    ws.row_dimensions[8].height = 20
-    ws['A8'].value = 'Tipo imagen:'
-    ws['A8'].font  = bold_font(C_GRAY_MID, 9)
-    ws.merge_cells('B8:D8')
-    ws['B8'].value = 'Imagen Nueva'          # el auditor lo cambia a mano
-    ws['B8'].font  = bold_font(C_BLUE, 10)
-    ws['B8'].alignment = left()
+    # Tipo de imagen — dropdown
+    ws.row_dimensions[8].height = 22
+    lc = ws['A8']
+    lc.value     = 'Tipo de imagen'
+    lc.font      = font(GRAY_TXT, 9, bold=True)
+    lc.alignment = align(h='right')
 
-    tipo_dv = DataValidation(type='list', formula1='"Imagen Nueva,Imagen Vieja"', showDropDown=False)
+    ws.merge_cells('B8:C8')
+    vc = ws['B8']
+    vc.value     = '🆕 Imagen Nueva'
+    vc.font      = font(BLUE, 11, bold=True)
+    vc.alignment = align()
+    vc.border    = border_bottom()
+
+    tipo_dv = DataValidation(type='list', formula1=TIPO_LIST, showDropDown=False)
     tipo_dv.sqref = 'B8'
     ws.add_data_validation(tipo_dv)
 
-    ws.row_dimensions[9].height = 8   # espacio
+    ws.row_dimensions[9].height = 6
 
-    # ── Fila 10: Encabezados de tabla ────────────────────────────────────────
-    ws.row_dimensions[10].height = 24
-    headers = ['#', 'Material', 'Ubicación', 'Nota / Instrucción', 'Estatus', 'Comentarios']
-    for col, hdr in enumerate(headers, 1):
-        c = ws.cell(row=10, column=col, value=hdr)
-        c.fill      = make_fill(C_BLUE)
-        c.font      = bold_font(C_WHITE, 10)
-        c.alignment = center()
-        c.border    = thin_border()
+    # ════════════════════════════════════════════════════════════════════════
+    # FILA 10 — Encabezados de la tabla
+    # ════════════════════════════════════════════════════════════════════════
+    ws.row_dimensions[10].height = 26
+    HEADERS = ['Sección', 'Material', 'Ubicación', 'Estatus ▾', 'Comentarios']
+    for col, h in enumerate(HEADERS, 1):
+        c = ws.cell(row=10, column=col, value=h)
+        c.fill      = fill(BLUE)
+        c.font      = font(WHITE, 10, bold=True)
+        c.alignment = align(h='center')
+        c.border    = border_all()
 
-    # Freeze encabezados
     ws.freeze_panes = 'A11'
 
-    # ── Dropdown de estatus ──────────────────────────────────────────────────
-    dv = DataValidation(type='list', formula1=STATUS_OPTIONS, showDropDown=False,
-                        showErrorMessage=True, errorTitle='Valor no válido',
-                        error='Selecciona: ✅ OK, ❌ Faltante, ⚠️ Incorrecto o N/A')
-    ws.add_data_validation(dv)
+    # ════════════════════════════════════════════════════════════════════════
+    # FILAS DE MATERIALES
+    # ════════════════════════════════════════════════════════════════════════
+    status_dv = DataValidation(type='list', formula1=STATUS_LIST, showDropDown=False,
+                               showErrorMessage=True,
+                               errorTitle='Valor inválido',
+                               error='Elige: ✅ OK, ❌ Faltante, ⚠️ Incorrecto o ➖ N/A')
+    ws.add_data_validation(status_dv)
 
-    # ── Filas de materiales ──────────────────────────────────────────────────
-    row = 11
-    item_num = 1
-
-    for sec_name, items in SECTIONS:
-        # Encabezado de sección
+    prev_sec = None
+    for i, (sec, mat, ubi) in enumerate(ITEMS):
+        row = 11 + i
         ws.row_dimensions[row].height = 22
-        ws.merge_cells(f'A{row}:F{row}')
-        c = ws.cell(row=row, column=1, value=f'  {sec_name}')
-        c.fill      = make_fill(C_BLUE_LT)
-        c.font      = bold_font(C_BLUE, 10)
-        c.alignment = left()
-        c.border    = thin_border()
-        row += 1
+        shade = (i % 2 == 0)
+        bg    = GRAY_ROW if shade else WHITE
 
-        for mat, ubi, nota in items:
-            ws.row_dimensions[row].height = 42
+        # Sección — solo mostrar cuando cambia
+        sec_cell = ws.cell(row=row, column=1, value=sec if sec != prev_sec else '')
+        sec_cell.fill      = fill(BLUE_LT if sec != prev_sec else bg)
+        sec_cell.font      = font(BLUE, 9, bold=True)
+        sec_cell.alignment = align(wrap=True)
+        sec_cell.border    = border_all()
+        prev_sec = sec
 
-            # Col A – número
-            c = ws.cell(row=row, column=1, value=item_num)
-            c.fill      = make_fill(C_GRAY_ROW if item_num % 2 == 0 else C_WHITE)
-            c.font      = normal_font(C_GRAY_MID, 9)
-            c.alignment = center()
-            c.border    = thin_border()
+        # Material
+        mat_cell = ws.cell(row=row, column=2, value=mat)
+        mat_cell.fill      = fill(bg)
+        mat_cell.font      = font(DARK, 10, bold=True)
+        mat_cell.alignment = align(wrap=True)
+        mat_cell.border    = border_all()
 
-            # Col B – material
-            c = ws.cell(row=row, column=2, value=mat)
-            c.fill      = make_fill(C_GRAY_ROW if item_num % 2 == 0 else C_WHITE)
-            c.font      = bold_font(C_DARK, 10)
-            c.alignment = left(wrap=True)
-            c.border    = thin_border()
+        # Ubicación
+        ubi_cell = ws.cell(row=row, column=3, value=ubi)
+        ubi_cell.fill      = fill(bg)
+        ubi_cell.font      = font(GRAY_TXT, 9)
+        ubi_cell.alignment = align(wrap=True)
+        ubi_cell.border    = border_all()
 
-            # Col C – ubicación
-            c = ws.cell(row=row, column=3, value=ubi)
-            c.fill      = make_fill(C_GRAY_ROW if item_num % 2 == 0 else C_WHITE)
-            c.font      = normal_font(C_GRAY_MID, 9)
-            c.alignment = left(wrap=True)
-            c.border    = thin_border()
+        # Estatus — dropdown vacío
+        est_cell = ws.cell(row=row, column=4, value='')
+        est_cell.fill      = fill(WHITE)
+        est_cell.font      = font(DARK, 10, bold=True)
+        est_cell.alignment = align(h='center')
+        est_cell.border    = border_all()
+        status_dv.add(est_cell)
 
-            # Col D – nota
-            c = ws.cell(row=row, column=4, value=nota)
-            c.fill      = make_fill(C_GRAY_ROW if item_num % 2 == 0 else C_WHITE)
-            c.font      = Font(italic=True, color=C_ORANGE, size=9, name='Calibri')
-            c.alignment = left(wrap=True)
-            c.border    = thin_border()
+        # Comentarios
+        cmt_cell = ws.cell(row=row, column=5, value='')
+        cmt_cell.fill      = fill(WHITE)
+        cmt_cell.font      = font(GRAY_TXT, 9)
+        cmt_cell.alignment = align(wrap=True)
+        cmt_cell.border    = border_all()
 
-            # Col E – estatus (dropdown)
-            c = ws.cell(row=row, column=5, value='')
-            c.fill      = make_fill(C_WHITE)
-            c.font      = bold_font(C_DARK, 10)
-            c.alignment = center()
-            c.border    = thin_border(('left','right','top','bottom'))
-            dv.add(c)
+    # ── Formato condicional por estatus ───────────────────────────────────────
+    est_range = f'D11:D{10 + len(ITEMS)}'
+    for keyword, bg_c, fg_c in [('OK', GREEN_LT, GREEN), ('Faltante', RED_LT, RED), ('Incorrecto', ORANGE_LT, ORANGE)]:
+        ds   = DifferentialStyle(fill=PatternFill('solid', fgColor=bg_c),
+                                 font=Font(bold=True, color=fg_c, size=10, name='Calibri'))
+        rule = Rule(type='containsText', operator='containsText', text=keyword, dxf=ds)
+        rule.formula = [f'NOT(ISERROR(SEARCH("{keyword}",D11)))']
+        ws.conditional_formatting.add(est_range, rule)
 
-            # Col F – comentarios
-            c = ws.cell(row=row, column=6, value='')
-            c.fill      = make_fill(C_WHITE)
-            c.font      = normal_font(C_GRAY_MID, 9)
-            c.alignment = left(wrap=True)
-            c.border    = thin_border()
+    # ── Fila de resumen ───────────────────────────────────────────────────────
+    last = 10 + len(ITEMS)
+    sum_row = last + 1
+    ws.row_dimensions[sum_row].height = 22
+    ws.merge_cells(f'A{sum_row}:C{sum_row}')
+    sc = ws[f'A{sum_row}']
+    sc.value     = 'RESUMEN'
+    sc.fill      = fill(BLUE)
+    sc.font      = font(WHITE, 10, bold=True)
+    sc.alignment = align(h='center')
+    sc.border    = border_all()
 
-            item_num += 1
-            row += 1
+    ws.merge_cells(f'D{sum_row}:E{sum_row}')
+    rc = ws[f'D{sum_row}']
+    rc.value     = (f'=COUNTIF(D11:D{last},"*OK*")&" ✅   "'
+                    f'&COUNTIF(D11:D{last},"*Faltante*")&" ❌   "'
+                    f'&COUNTIF(D11:D{last},"*Incorrecto*")&" ⚠️   de {len(ITEMS)} materiales"')
+    rc.fill      = fill(BLUE_LT)
+    rc.font      = font(BLUE, 10, bold=True)
+    rc.alignment = align(h='center')
+    rc.border    = border_all()
 
-    # ── Formato condicional en columna Estatus ───────────────────────────────
-    status_range = f'E11:E{row-1}'
+    # ════════════════════════════════════════════════════════════════════════
+    # PESTAÑA DE INSTRUCCIONES
+    # ════════════════════════════════════════════════════════════════════════
+    wi = wb.create_sheet('📖 Instrucciones')
+    wi.column_dimensions['A'].width = 70
+    wi.row_dimensions[1].height = 34
 
-    for val, bg, fg in [
-        ('✅ OK',          C_GREEN_LT,  C_GREEN),
-        ('❌ Faltante',    C_RED_LT,    C_RED),
-        ('⚠️ Incorrecto',  C_ORANGE_LT, C_ORANGE),
-    ]:
-        fill = PatternFill(fill_type='solid', fgColor=bg)
-        font = Font(bold=True, color=fg, size=10, name='Calibri')
-        ds   = DifferentialStyle(fill=fill, font=font)
-        rule = Rule(type='containsText', operator='containsText',
-                    text=val.split()[1], dxf=ds)
-        rule.formula = [f'NOT(ISERROR(SEARCH("{val.split()[1]}",E11)))']
-        ws.conditional_formatting.add(status_range, rule)
+    wi.merge_cells('A1:A1')
+    h = wi['A1']
+    h.value     = '  📖  Cómo usar este checklist'
+    h.fill      = fill(BLUE)
+    h.font      = Font(bold=True, color=YELLOW, size=13, name='Calibri')
+    h.alignment = align()
 
-    # ── Fila de totales ──────────────────────────────────────────────────────
-    ws.row_dimensions[row].height = 24
-    ws.merge_cells(f'A{row}:D{row}')
-    c = ws.cell(row=row, column=1, value='TOTALES')
-    c.fill = make_fill(C_BLUE); c.font = bold_font(C_WHITE, 10); c.alignment = center()
-    c.border = thin_border()
+    steps = [
+        ('', ''),
+        ('ANTES DE SALIR A TIENDA', ''),
+        ('1.', 'Haz una copia de este archivo (Archivo → Hacer una copia en Google Sheets / Guardar como en Excel).'),
+        ('2.', 'Ponle el nombre con el número de tienda. Ejemplo:  Checklist #2145 – Lomas Toreo'),
+        ('3.', 'Comparte la carpeta con tu equipo para que todos vean las versiones por tienda.'),
+        ('', ''),
+        ('EN TIENDA', ''),
+        ('4.', 'Llena los datos de la visita: # tienda, nombre, auditor y fecha.'),
+        ('5.', 'Selecciona el tipo de imagen de la tienda: Imagen Nueva o Imagen Vieja.'),
+        ('6.', 'Para cada material, toca la celda de Estatus y elige del menú:'),
+        ('',   '     ✅ OK           →  Material instalado correctamente'),
+        ('',   '     ❌ Faltante     →  Material no instalado'),
+        ('',   '     ⚠️ Incorrecto   →  Instalado pero con errores'),
+        ('',   '     ➖ N/A          →  No aplica para esta tienda'),
+        ('7.', 'Agrega comentarios en la columna Comentarios si es necesario.'),
+        ('8.', 'Google Sheets guarda automáticamente. Excel Online también.'),
+        ('', ''),
+        ('VERSIONES', ''),
+        ('•',  'Google Sheets: Archivo → Historial de versiones → Ver historial de versiones'),
+        ('•',  'Excel Online:  Archivo → Información → Historial de versiones'),
+        ('', ''),
+        ('DUDAS', ''),
+        ('📧', 'antonio.raul.tellez@walmart.com  |  Atención: Raúl Téllez'),
+        ('📅', 'Vigencia HOT SALE: 25 de Mayo al 2 de Junio de 2026'),
+    ]
 
-    total = item_num - 1
-    for col, val, color in [
-        (5, f'=COUNTIF(E11:E{row-1},"*OK*")',         C_GREEN),
-        (6, f'=COUNTIF(E11:E{row-1},"*Faltante*")',   C_RED),
-    ]:
-        c = ws.cell(row=row, column=col, value=val)
-        c.fill = make_fill(C_BLUE_LT); c.font = Font(bold=True, color=color, size=10, name='Calibri')
-        c.alignment = center(); c.border = thin_border()
+    for r, (bullet, text) in enumerate(steps, 2):
+        wi.row_dimensions[r].height = 18
+        c = wi.cell(row=r, column=1)
+        if not bullet and not text:
+            continue
+        if not bullet:        # encabezado de sección
+            c.value     = text
+            c.font      = Font(bold=True, color=BLUE, size=10, name='Calibri')
+            c.fill      = fill(BLUE_LT)
+            c.alignment = align()
+        else:
+            c.value     = f'  {bullet}   {text}'
+            c.font      = Font(color=DARK, size=10, name='Calibri')
+            c.alignment = align(wrap=True)
 
-    # Label totales
-    ws.cell(row=row, column=5).value = f'=COUNTIF(E11:E{row-1},"*OK*")&" ✅  |  "&COUNTIF(E11:E{row-1},"*Faltante*")&" ❌  |  "&COUNTIF(E11:E{row-1},"*Incorrecto*")&" ⚠️  de {total} materiales"'
-    ws.merge_cells(f'E{row}:F{row}')
-    c = ws.cell(row=row, column=5)
-    c.fill = make_fill(C_BLUE_LT)
-    c.font = bold_font(C_BLUE, 10)
-    c.alignment = center()
-    c.border = thin_border()
-
-    # ── Proteger estructura (solo celdas de datos editables) ─────────────────
-    # No protegemos, más fácil de usar sin contraseña
-
-    # ── Guardar ──────────────────────────────────────────────────────────────
-    out = '/Users/a0t0nbw/workspace/store-checklist/checklist-hot-sale-2026.xlsx'
-    wb.save(out)
-
-    # Copiar también a la carpeta del CDI
-    import shutil
+    # ── Guardar ───────────────────────────────────────────────────────────────
+    out  = '/Users/a0t0nbw/workspace/store-checklist/checklist-hot-sale-2026.xlsx'
     dest = "/Users/a0t0nbw/Rau Ü/08 Code Puppy/06 Souting Hot Sale 2026/checklist-hot-sale-2026.xlsx"
-    shutil.copy(out, dest)
 
-    print(f'✅ Excel generado: {out}')
-    print(f'✅ Copiado a:      {dest}')
-    print(f'   {total} materiales | {len(SECTIONS)} secciones')
+    wb.save(out)
+    shutil.copy(out, dest)
+    print(f'✅  {out}')
+    print(f'✅  {dest}')
+    print(f'   {len(ITEMS)} materiales listos')
 
 if __name__ == '__main__':
     build()
